@@ -64,7 +64,7 @@ interface ProgramForm {
 // CONFIG
 // --------------------------------------------------
 
-const API_URL = "https://slateblue-wasp-644886.hostingersite.com/api/schedule";
+const API_URL = "http://localhost:5000/api/schedule";
 
 const EMPTY_FORM: ProgramForm = {
     title: "",

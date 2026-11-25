@@ -1,11 +1,26 @@
 @import "tailwindcss";
 
+@theme {
+  --color-slate-50: #f5f8f5;
+  --color-slate-100: #eaf0eb;
+  --color-slate-200: #dce6de;
+  --color-slate-300: #c5d2c8;
+  --color-slate-400: #95a69a;
+  --color-slate-500: #718078;
+  --color-slate-600: #56665c;
+  --color-slate-700: #405047;
+  --color-slate-800: #29392f;
+  --color-slate-900: #17271f;
+  --color-slate-950: #101e16;
+}
+
 :root {
-  --background: #f8faf9;
-  --foreground: #17211f;
-  --muted: #71807b;
-  --border: #e8eeeb;
-  --primary: #087e68;
+  --background: #f7f8fa;
+  --foreground: #16263a;
+  --muted: #64748b;
+  --border: #e2e6ec;
+  --primary: #079b70;
+  --sidebar: #ffffff;
 }
 
 * {
@@ -16,10 +31,117 @@ body {
   background: var(--background);
   color: var(--foreground);
   margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "Segoe UI Variable", "Inter", "Segoe UI", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-feature-settings: "ss01" on;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
 button,
 a {
   -webkit-tap-highlight-color: transparent;
+}
+
+button:not(:disabled),
+[role="button"] {
+  cursor: pointer;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid #0b8d74;
+  outline-offset: 2px;
+}
+
+::selection {
+  background: #d4f2e7;
+  color: #123b32;
+}
+
+* {
+  scrollbar-color: #c5d2c8 transparent;
+  scrollbar-width: thin;
+}
+
+.admin-panel {
+  border: 1px solid #e2ebe4;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 1px 2px rgb(15 23 42 / 3%), 0 8px 24px rgb(15 23 42 / 3%);
+}
+
+.admin-page {
+  width: 100%;
+  max-width: 1600px;
+  margin-inline: auto;
+  padding: 28px 40px 40px;
+}
+
+.admin-page h1 {
+  color: #16263a;
+  font-size: 30px;
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.2;
+}
+
+.admin-page > header,
+.admin-page > .page-heading {
+  margin-bottom: 0;
+}
+
+@media (max-width: 1023px) {
+  .admin-page {
+    padding: 24px 24px 32px;
+  }
+}
+
+@media (max-width: 639px) {
+  .admin-page {
+    padding: 20px 16px 28px;
+  }
+
+  .admin-page h1 {
+    font-size: 25px;
+  }
+}
+
+.admin-input {
+  width: 100%;
+  border: 1px solid #dce6de;
+  border-radius: 10px;
+  background: #fff;
+  padding: 10px 12px;
+  color: #172334;
+  font-size: 14px;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.admin-input::placeholder {
+  color: #95a69a;
+}
+
+.admin-input:focus {
+  border-color: #0b8d74;
+  box-shadow: 0 0 0 3px rgb(11 141 116 / 10%);
+  outline: none;
+}
+
+svg.lucide {
+  flex-shrink: 0;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
 }

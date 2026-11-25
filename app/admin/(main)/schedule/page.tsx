@@ -22,6 +22,7 @@ import {
     Calendar,
     Activity,
 } from "lucide-react";
+import { apiFetch } from "@/lib/api";
 
 // --------------------------------------------------
 // TYPES
@@ -33,6 +34,7 @@ interface Program {
     id: string;
     title: string;
     category: string;
+    stage_id: string;
     venue: string;
     stage_name: string;
     location: string;
@@ -53,7 +55,7 @@ interface Stage {
 interface ProgramForm {
     title: string;
     category: string;
-    stage_name: string;
+    stage_id: string;
     event_date: string;
     start_time: string;
     end_time: string;
@@ -64,13 +66,14 @@ interface ProgramForm {
 // CONFIG
 // --------------------------------------------------
 
-const API_URL = "http://localhost:5000/api/schedule";
+
+const API_URL = "admin/schedule";
 
 const EMPTY_FORM: ProgramForm = {
     title: "",
     category: "",
-    stage_name: "",
-    event_date: "2026-11-20",
+    stage_id: "",
+    event_date: "",
     start_time: "09:00",
     end_time: "10:00",
     status: "upcoming",
@@ -196,7 +199,7 @@ async function apiRequest(
     url: string,
     options: RequestInit = {}
 ) {
-    const response = await fetch(url, {
+    const response = await apiFetch(url, {
         ...options,
         // credentials: "same-origin",
         headers: {
@@ -245,6 +248,7 @@ function normalizePrograms(response: any): Program[] {
                 id: String(event.id),
                 title: event.title ?? "",
                 category: event.category ?? "",
+                stage_id: String(stage.id ?? event.stage_id ?? ""),
                 venue: event.venue ?? stage.name ?? "",
                 stage_name: stage.name ?? "",
                 location: stage.location ?? "",
@@ -425,10 +429,13 @@ export default function ScheduleAdminPage() {
     const openCreateModal = () => {
         setEditingId(null);
 
+        const today = new Date();
+        const localDate = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+
         setForm({
             ...EMPTY_FORM,
-            event_date: programs[0]?.event_date || EMPTY_FORM.event_date,
-            stage_name: stages[0]?.name || "",
+            event_date: programs[0]?.event_date || localDate,
+            stage_id: String(stages[0]?.id ?? ""),
         });
 
         setFormError("");
@@ -443,7 +450,7 @@ export default function ScheduleAdminPage() {
         setForm({
             title: program.title,
             category: program.category,
-            stage_name: program.stage_name,
+            stage_id: program.stage_id,
             event_date: program.event_date,
             start_time: times.start_time,
             end_time: times.end_time,
@@ -471,7 +478,7 @@ export default function ScheduleAdminPage() {
 
             if (
                 program.event_date !== form.event_date ||
-                program.stage_name !== form.stage_name
+                program.stage_id !== form.stage_id
             ) {
                 return false;
             }
@@ -494,18 +501,13 @@ export default function ScheduleAdminPage() {
     // --------------------------------------------------
 
     const getPayload = () => {
-        const startMinutes = getTimeMinutes(form.start_time);
-        const endMinutes = getTimeMinutes(form.end_time);
-
         return {
-            title: form.title.trim(),
+            program_name: form.title.trim(),
             category: form.category.trim(),
-            stage_name: form.stage_name,
-            venue: form.stage_name,
-            date: form.event_date,
-            time: formatTimeRange(startMinutes, endMinutes),
-            startMinutes,
-            endMinutes,
+            stage_id: Number(form.stage_id),
+            event_date: form.event_date,
+            start_time: form.start_time,
+            end_time: form.end_time,
             status: form.status,
         };
     };
@@ -526,7 +528,7 @@ export default function ScheduleAdminPage() {
         if (
             !form.title.trim() ||
             !form.category.trim() ||
-            !form.stage_name ||
+            !form.stage_id ||
             !form.event_date
         ) {
             setFormError("Please fill in all required fields.");
@@ -653,22 +655,17 @@ export default function ScheduleAdminPage() {
     // --------------------------------------------------
 
     return (
-        <div className="min-h-screen bg-[#F7F9FA] px-4 py-6 sm:px-6 lg:px-8">
+        <main className="admin-page">
 
-            <div className="mx-auto max-w-[1500px] space-y-6">
+            <div className="space-y-6">
 
                 {/* HEADER */}
 
                 <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
 
                     <div>
-                        <div className="mb-2 flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.15em] text-teal-700">
-                            <CalendarDays size={14} />
-                            Rendezvous Administration
-                        </div>
-
                         <h1 className="text-2xl font-bold tracking-tight text-gray-950 sm:text-3xl">
-                            Schedule Management
+                            App events
                         </h1>
 
                         <p className="mt-1 text-sm text-gray-500">
@@ -1249,10 +1246,8 @@ export default function ScheduleAdminPage() {
 
                                     <select
                                         required
-                                        value={form.stage_name}
-                                        onChange={e =>
-                                            updateForm("stage_name", e.target.value)
-                                        }
+                                        value={form.stage_id}
+                                        onChange={e => updateForm("stage_id", e.target.value)}
                                         className={inputClass}
                                     >
                                         <option value="">
@@ -1262,7 +1257,7 @@ export default function ScheduleAdminPage() {
                                         {stages.map(stage => (
                                             <option
                                                 key={stage.name}
-                                                value={stage.name}
+                                                value={String(stage.id ?? "")}
                                             >
                                                 {stage.name}
                                             </option>
@@ -1438,6 +1433,6 @@ export default function ScheduleAdminPage() {
                 </div>
             )}
 
-        </div>
+        </main>
     );
 }

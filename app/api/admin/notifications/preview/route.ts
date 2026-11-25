@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { backendApiUrl } from "@/lib/backend-api";
 
 export async function POST(request: NextRequest) {
     try {
@@ -15,7 +16,7 @@ export async function POST(request: NextRequest) {
         const payload = await request.json();
 
         const response = await fetch(
-            `${process.env.BACKEND_API_URL}/admin/notifications/preview`,
+            backendApiUrl("admin/notifications/preview"),
             {
                 method: "POST",
                 headers: {

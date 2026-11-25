@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { backendApiUrl } from "@/lib/backend-api";
 
 export async function POST(request: NextRequest) {
     try {
@@ -11,13 +12,7 @@ export async function POST(request: NextRequest) {
             );
         }
 
-        const backendUrl = process.env.BACKEND_API_URL
-
-        if (!backendUrl) {
-            throw new Error("BACKEND_API_URL is missing");
-        }
-
-        const response = await fetch(`${backendUrl}/admin/login`, {
+        const response = await fetch(backendApiUrl("admin/login"), {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ email, password }),

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
+import { backendApiUrl } from "@/lib/backend-api";
 
 export async function GET(request: NextRequest) {
     try {
@@ -15,7 +16,7 @@ export async function GET(request: NextRequest) {
         const q = request.nextUrl.searchParams.get("q") || "";
 
         const response = await fetch(
-            `${process.env.BACKEND_API_URL}/admin/notifications/participants?q=${encodeURIComponent(q)}`,
+            `${backendApiUrl("admin/notifications/participants")}?q=${encodeURIComponent(q)}`,
             {
                 headers: { Authorization: `Bearer ${token}` },
                 cache: "no-store",

@@ -373,17 +373,12 @@ export default function LiveManagementClient() {
     }
 
     return (
-        <div className="min-h-screen bg-[#f7faf8] p-5 md:p-8">
+        <main className="admin-page">
 
             {/* HEADER */}
 
             <div className="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
                 <div>
-                    <div className="mb-2 flex items-center gap-2 text-xs font-semibold text-[#087e68]">
-                        <Radio size={15} />
-                        SYSTEM MANAGEMENT
-                    </div>
-
                     <h1 className="text-2xl font-bold tracking-tight text-gray-900 md:text-3xl">
                         Live Management
                     </h1>
@@ -884,6 +879,6 @@ export default function LiveManagementClient() {
                 </div>
             )}
 
-        </div>
+        </main>
     );
 }

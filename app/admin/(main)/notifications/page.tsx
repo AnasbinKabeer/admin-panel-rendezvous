@@ -16,9 +16,7 @@ import {
     CheckCircle2,
     AlertCircle,
 } from "lucide-react";
-
-import AdminSidebar from "@/components/layout/AdminSidebar";
-import AdminHeader from "@/components/layout/AdminHeader";
+import { apiFetch } from "@/lib/api";
 
 type AudienceType =
     | "everyone"
@@ -98,8 +96,8 @@ export default function NotificationsPage() {
     useEffect(() => {
         async function loadOptions() {
             try {
-                const response = await fetch(
-                    "/api/admin/notifications/options"
+                const response = await apiFetch(
+                    "admin/notifications/options"
                 );
 
                 const json = await response.json();
@@ -129,8 +127,8 @@ export default function NotificationsPage() {
 
         const timer = setTimeout(async () => {
             try {
-                const response = await fetch(
-                    `/api/admin/notifications/participants?q=${encodeURIComponent(participantSearch)}`
+                const response = await apiFetch(
+                    `admin/notifications/participants?q=${encodeURIComponent(participantSearch)}`
                 );
 
                 const json = await response.json();
@@ -171,7 +169,7 @@ export default function NotificationsPage() {
                     ? selectedParticipant?.id
                     : audienceValue;
 
-            const response = await fetch("/api/admin/notifications/preview", {
+            const response = await apiFetch("admin/notifications/preview", {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
@@ -200,7 +198,7 @@ export default function NotificationsPage() {
         setHistoryLoading(true);
 
         try {
-            const response = await fetch("/api/admin/notifications", {
+            const response = await apiFetch("admin/notifications", {
                 cache: "no-store",
             });
 
@@ -268,7 +266,7 @@ export default function NotificationsPage() {
         setResult(null);
 
         try {
-            const response = await fetch("/api/admin/notifications", {
+            const response = await apiFetch("admin/notifications", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
@@ -347,7 +345,7 @@ export default function NotificationsPage() {
     return (
 
 
-        <main className="mx-auto max-w-[1450px] space-y-6 p-5 md:p-8">
+        <main className="admin-page space-y-6">
             <div>
                 <p className="text-xs font-medium text-[#087e68]">
                     COMMUNICATION

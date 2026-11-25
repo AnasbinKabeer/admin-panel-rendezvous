@@ -159,7 +159,7 @@ export default function WalletsPage() {
     }
 
     return (
-        <div className="space-y-6">
+        <main className="admin-page space-y-6">
             <Heading
                 title="Student Wallets"
                 desc="Search student wallets, monitor balances and make audited coin adjustments."
@@ -496,7 +496,7 @@ export default function WalletsPage() {
                     </div>
                 </div>
             )}
-        </div>
+        </main>
     );
 }
 

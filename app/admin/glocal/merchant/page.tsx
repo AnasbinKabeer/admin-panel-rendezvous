@@ -25,8 +25,8 @@ import {
     AlertCircle,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { apiFetch } from "@/lib/api";
 
-const API_URL = "http://localhost:5000";
 
 type Student = {
     name: string;
@@ -76,7 +76,7 @@ export default function GlocalMerchantPage() {
         endpoint: string,
         body?: Record<string, unknown>
     ) => {
-        const response = await fetch(endpoint, {
+        const response = await apiFetch(endpoint, {
             method: body ? "POST" : "GET",
             headers: {
                 "Content-Type": "application/json",
@@ -137,7 +137,7 @@ export default function GlocalMerchantPage() {
 
         try {
             const data = await apiRequest(
-                "/api/glocal/merchant/preview",
+                "glocal/merchant/preview",
                 { qrToken: token }
             );
 
@@ -286,7 +286,7 @@ export default function GlocalMerchantPage() {
                     : `${Date.now()}-${Math.random()}`;
 
             const data = await apiRequest(
-                "/api/glocal/merchant/redeem",
+                "glocal/merchant/redeem",
                 {
                     qrToken,
                     amount: redeemAmount,
@@ -363,7 +363,7 @@ export default function GlocalMerchantPage() {
 
     if (receipt) {
         return (
-            <main className="min-h-screen bg-[#F4F7F4] p-5 flex items-center justify-center">
+            <main className="admin-page flex min-h-[70vh] items-center justify-center">
                 <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm border border-gray-100 text-center">
                     <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-50">
                         <CheckCircle2
@@ -454,8 +454,8 @@ export default function GlocalMerchantPage() {
     // ------------------------------------------------
 
     return (
-        <main className="min-h-screen bg-[#F4F7F4]">
-            <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
+        <main className="admin-page">
+            <div className="space-y-6">
 
                 {/* HEADER */}
 

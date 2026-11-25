@@ -36,13 +36,13 @@ const stats = [
 
 export default function GlocalDashboard() {
     return (
-        <div className="space-y-7">
+        <main className="admin-page space-y-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                     <p className="text-sm text-gray-500">
                         Welcome to your rewards management system.
                     </p>
-                    <h1 className="mt-1 text-2xl font-bold tracking-tight text-[#183C30]">
+                    <h1 className="mt-1.5 text-3xl font-bold tracking-tight text-slate-950">
                         Glocal Overview
                     </h1>
                 </div>
@@ -59,7 +59,7 @@ export default function GlocalDashboard() {
                     return (
                         <div
                             key={stat.title}
-                            className="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm"
+                            className="rounded-2xl border border-slate-200/80 bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/3%),0_8px_24px_rgb(15_23_42/3%)]"
                         >
                             <div className="flex items-center justify-between">
                                 <div className="rounded-xl bg-[#EAF2EC] p-3 text-[#183C30]">
@@ -85,7 +85,7 @@ export default function GlocalDashboard() {
             </div>
 
             <div className="grid gap-5 xl:grid-cols-3">
-                <div className="rounded-2xl border border-gray-200 bg-white p-6 xl:col-span-2">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_23_42/3%),0_8px_24px_rgb(15_23_42/3%)] xl:col-span-2">
                     <h3 className="font-bold text-[#183C30]">
                         Coins Activity
                     </h3>
@@ -98,7 +98,7 @@ export default function GlocalDashboard() {
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-gray-200 bg-white p-6">
+                <div className="rounded-2xl border border-slate-200/80 bg-white p-6 shadow-[0_1px_2px_rgb(15_23_42/3%),0_8px_24px_rgb(15_23_42/3%)]">
                     <h3 className="font-bold text-[#183C30]">
                         Quick Overview
                     </h3>
@@ -111,6 +111,6 @@ export default function GlocalDashboard() {
                     </div>
                 </div>
             </div>
-        </div>
+        </main>
     );
 }

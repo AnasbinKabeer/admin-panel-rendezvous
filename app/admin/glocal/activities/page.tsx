@@ -31,6 +31,8 @@ import {
 
 type Activity = {
     id: number;
+    eventId?: number | null;
+    requiresRegistration?: boolean;
     title: string;
     description?: string | null;
     coins: number;
@@ -56,6 +58,8 @@ const emptyForm = {
     title: "",
     description: "",
     coins: "50",
+    eventId: "",
+    requiresRegistration: false,
     startsAt: "",
     endsAt: "",
 };
@@ -169,6 +173,29 @@ export default function ActivitiesPage() {
         }
 
         if (
+            form.requiresRegistration &&
+            (
+                !form.eventId.trim() ||
+                !Number.isSafeInteger(Number(form.eventId)) ||
+                Number(form.eventId) <= 0
+            )
+        ) {
+            setError("Enter a valid Event ID when registration is required.");
+            return;
+        }
+
+        if (
+            form.eventId.trim() &&
+            (
+                !Number.isSafeInteger(Number(form.eventId)) ||
+                Number(form.eventId) <= 0
+            )
+        ) {
+            setError("Enter a valid positive Event ID.");
+            return;
+        }
+
+        if (
             form.startsAt &&
             form.endsAt &&
             new Date(form.startsAt).getTime() >=
@@ -187,6 +214,10 @@ export default function ActivitiesPage() {
                 title: form.title.trim(),
                 description: form.description.trim(),
                 coins,
+                eventId: form.eventId.trim()
+                    ? Number(form.eventId)
+                    : null,
+                requiresRegistration: form.requiresRegistration,
 
                 startsAt: form.startsAt
                     ? new Date(form.startsAt).toISOString()
@@ -347,7 +378,7 @@ export default function ActivitiesPage() {
     // --------------------------------------------------
 
     return (
-        <div className="space-y-6">
+        <main className="admin-page space-y-6">
 
             <Heading
                 title="Activities & QR Codes"
@@ -501,6 +532,64 @@ export default function ActivitiesPage() {
                                 placeholder="Describe this activity..."
                                 className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none transition focus:border-[#527d67] focus:ring-2 focus:ring-[#527d67]/10"
                             />
+                        </div>
+
+                        {/* LINKED EVENT ID */}
+
+                        <div>
+                            <label className="text-sm font-medium text-slate-700">
+                                Linked Event ID
+                                <span className="ml-2 text-xs text-slate-400">
+                                    Optional
+                                </span>
+                            </label>
+
+                            <input
+                                type="number"
+                                min="1"
+                                step="1"
+                                value={form.eventId}
+                                onChange={(e) =>
+                                    setForm({
+                                        ...form,
+                                        eventId: e.target.value,
+                                    })
+                                }
+                                placeholder="Enter event ID (e.g. 12)"
+                                className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none transition focus:border-[#527d67] focus:ring-2 focus:ring-[#527d67]/10"
+                            />
+
+                            <p className="mt-1 text-xs text-slate-400">
+                                Link this Glocal activity to an existing event.
+                            </p>
+                        </div>
+
+                        {/* REQUIRE EVENT REGISTRATION */}
+
+                        <div className="rounded-xl border border-slate-200 p-4">
+                            <label className="flex cursor-pointer items-start gap-3">
+                                <input
+                                    type="checkbox"
+                                    checked={form.requiresRegistration}
+                                    onChange={(e) =>
+                                        setForm({
+                                            ...form,
+                                            requiresRegistration: e.target.checked,
+                                        })
+                                    }
+                                    className="mt-1 h-4 w-4 accent-[#183c30]"
+                                />
+
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-700">
+                                        Require Event Registration
+                                    </p>
+
+                                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                                        Students must register for the linked event before claiming Glocal Coins.
+                                    </p>
+                                </div>
+                            </label>
                         </div>
 
                         {/* COINS */}
@@ -708,6 +797,17 @@ export default function ActivitiesPage() {
                                                 ID: {activity.id}
                                             </p>
 
+                                            {activity.eventId != null && (
+                                                <p className="mt-1 text-xs text-slate-500">
+                                                    Event ID: {activity.eventId}
+                                                    {activity.requiresRegistration && (
+                                                        <span className="ml-2 text-emerald-600">
+                                                            · Registration required
+                                                        </span>
+                                                    )}
+                                                </p>
+                                            )}
+
                                             <p className="mt-1 text-xs text-slate-400">
                                                 {formatDate(activity.startsAt)}
                                             </p>
@@ -903,6 +1003,6 @@ export default function ActivitiesPage() {
                 </div>
             )}
 
-        </div>
+        </main>
     );
 }

@@ -3,14 +3,13 @@ import type {
     StageFormData,
     StageStatus,
 } from "../app/types/live";
-
-const BASE_URL = "/api/admin/live";
+import { apiFetch } from "@/lib/api";
 
 async function request<T>(
     endpoint: string,
     options: RequestInit = {}
 ): Promise<T> {
-    const response = await fetch(`${BASE_URL}${endpoint}`, {
+    const response = await apiFetch(`admin/live${endpoint}`, {
         ...options,
         headers: {
             "Content-Type": "application/json",

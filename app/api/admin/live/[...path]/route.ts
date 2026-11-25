@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { cookies } from "next/headers";
+import { backendApiUrl } from "@/lib/backend-api";
 
 type Context = {
     params: Promise<{ path: string[] }>;
@@ -35,19 +36,11 @@ async function proxyRequest(
             );
         }
 
-        const backendUrl = process.env.BACKEND_API_URL;
-
-        if (!backendUrl) {
-            throw new Error("BACKEND_API_URL is not configured");
-        }
-
-        const cleanBaseUrl = backendUrl.replace(/\/+$/, "");
-
         const safePath = path.map(segment =>
             encodeURIComponent(segment)
         ).join("/");
 
-        const url = `${cleanBaseUrl}/admin/live/${safePath}${request.nextUrl.search}`;
+        const url = `${backendApiUrl(`admin/live/${safePath}`)}${request.nextUrl.search}`;
 
         const headers: HeadersInit = {
             Authorization: `Bearer ${token}`,

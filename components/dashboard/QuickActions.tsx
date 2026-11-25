@@ -9,35 +9,35 @@ import {
 
 const actions = [
     {
-        title: "Send notification",
-        description: "Broadcast updates to participants",
+        title: "Send a notification",
+        description: "Broadcast an update to participants",
         icon: Send,
-        href: "/notifications",
+        href: "/admin/notifications",
     },
     {
-        title: "Manage participants",
-        description: "Search and view student details",
+        title: "Manage Glocal wallets",
+        description: "View student points and wallets",
         icon: Users,
-        href: "/participants",
+        href: "/admin/glocal/wallets",
     },
     {
-        title: "Manage programs",
-        description: "View and update programs",
+        title: "Manage schedule",
+        description: "View and update the event schedule",
         icon: CalendarPlus,
-        href: "/programs",
+        href: "/admin/schedule",
     },
     {
-        title: "Publish results",
-        description: "Manage winners and results",
+        title: "Glocal activities",
+        description: "Manage points activities",
         icon: Trophy,
-        href: "/results",
+        href: "/admin/glocal/activities",
     },
 ];
 
 export default function QuickActions() {
     return (
-        <div className="rounded-xl border border-[#e8eeeb] bg-white p-5">
-            <h2 className="text-sm font-semibold">Quick actions</h2>
+        <div className="rounded-2xl border border-[#e6ebf1] bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/3%),0_8px_24px_rgb(15_23_42/3%)] sm:p-6">
+            <h2 className="text-sm font-bold text-slate-900">Quick actions</h2>
             <p className="mt-1 text-[11px] text-gray-400">
                 Frequently used management tools
             </p>
@@ -50,9 +50,9 @@ export default function QuickActions() {
                         <Link
                             href={action.href}
                             key={action.title}
-                            className="group flex items-center gap-3 rounded-lg border border-[#edf1ef] p-3 transition hover:border-[#b7dacf] hover:bg-[#f8fcfa]"
+                            className="group flex items-center gap-3 rounded-xl border border-[#e8edf2] p-3.5 transition hover:border-[#b7dacf] hover:bg-[#f6fbf9]"
                         >
-                            <div className="rounded-lg bg-[#eaf5f1] p-2 text-[#087e68]">
+                            <div className="rounded-xl bg-[#e9f7f2] p-2.5 text-[#087e68]">
                                 <Icon size={17} />
                             </div>
 

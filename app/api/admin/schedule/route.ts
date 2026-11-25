@@ -1,25 +1,23 @@
 
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-
-const BACKEND_URL = process.env.BACKEND_API_URL;
+import { backendApiUrl } from "@/lib/backend-api";
 
 async function handler(request: NextRequest) {
     try {
-        if (!BACKEND_URL) {
-            throw new Error("BACKEND_API_URL is not configured");
+        const token = (await cookies()).get("admin_token")?.value;
+        if (!token) {
+            return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
         }
 
         const response = await fetch(
-            `${BACKEND_URL}/api/schedule`,
+            backendApiUrl("schedule"),
             {
                 method: request.method,
                 headers: {
                     "Content-Type": "application/json",
-                    ...(request.headers.get("authorization")
-                        ? {
-                            Authorization: request.headers.get("authorization")!,
-                        }
-                        : {}),
+                    Authorization: `Bearer ${token}`,
+                    Cookie: `admin_token=${token}`,
                 },
                 body: ["GET", "HEAD"].includes(request.method)
                     ? undefined

@@ -1,7 +1,6 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-
-const backendUrl = process.env.BACKEND_API_URL;
+import { backendApiUrl } from "@/lib/backend-api";
 
 async function getToken() {
     const cookieStore = await cookies();
@@ -20,7 +19,7 @@ export async function GET() {
         }
 
         const response = await fetch(
-            `${backendUrl}/admin/notifications`,
+            backendApiUrl("admin/notifications"),
             {
                 headers: { Authorization: `Bearer ${token}` },
                 cache: "no-store",
@@ -54,7 +53,7 @@ export async function POST(request: NextRequest) {
         const payload = await request.json();
 
         const response = await fetch(
-            `${backendUrl}/admin/notifications/send`,
+            backendApiUrl("admin/notifications/send"),
             {
                 method: "POST",
                 headers: {

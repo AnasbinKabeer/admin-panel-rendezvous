@@ -174,7 +174,7 @@ export default function TransactionsPage() {
     }, [transactions]);
 
     return (
-        <div className="space-y-6">
+        <main className="admin-page space-y-6">
             <Heading
                 title="Transactions"
                 desc="Monitor every Glocal Coin earning, redemption and wallet adjustment."
@@ -456,7 +456,7 @@ export default function TransactionsPage() {
                     </div>
                 )}
             </Panel>
-        </div>
+        </main>
     );
 }
 

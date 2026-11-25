@@ -1,44 +1,49 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-    LayoutDashboard,
-    Bell,
-    Users,
+    House,
+    Megaphone,
     CalendarDays,
-    Trophy,
+    CalendarPlus,
     Radio,
-    Smartphone,
-    ChartNoAxesCombined,
-    Settings,
-    ChevronLeft,
+    Coins,
+    Wallet,
+    ReceiptText,
+    Store,
+    Sparkles,
+    LogOut,
     X,
 } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { apiFetch } from "@/lib/api";
 
 const navigation = [
     {
-        title: "OVERVIEW",
+        title: "WORKSPACE",
         items: [
-            { name: "Dashboard", href: "/", icon: LayoutDashboard },
+            { name: "Dashboard", href: "/admin", icon: House },
         ],
     },
     {
         title: "MANAGEMENT",
         items: [
-            { name: "Notifications", href: "/notifications", icon: Bell },
-            { name: "Schedule", href: "/schedule", icon: Users },
-            { name: "Programs", href: "/programs", icon: CalendarDays },
-            { name: "Results", href: "/results", icon: Trophy },
+            { name: "Notifications", href: "/admin/notifications", icon: Megaphone },
+            { name: "App Schedule", href: "/admin/schedule", icon: CalendarDays },
+            { name: "Events", href: "/admin/events", icon: CalendarPlus },
+            { name: "Live management", href: "/admin/live", icon: Radio },
         ],
     },
     {
-        title: "SYSTEM",
+        title: "GLOCAL POINTS",
         items: [
-            { name: "Live Management", href: "/live", icon: Radio },
-            { name: "Devices", href: "/devices", icon: Smartphone },
-            { name: "Analytics", href: "/analytics", icon: ChartNoAxesCombined },
-            { name: "Settings", href: "/settings", icon: Settings },
+            { name: "Overview", href: "/admin/glocal", icon: Coins },
+            { name: "Glocal Activities", href: "/admin/glocal/activities", icon: Sparkles },
+            { name: "Student Wallets", href: "/admin/glocal/wallets", icon: Wallet },
+            { name: "Transactions", href: "/admin/glocal/transactions", icon: ReceiptText },
+            { name: "Merchant Redemption", href: "/admin/glocal/merchant", icon: Store },
         ],
     },
 ];
@@ -53,6 +58,13 @@ export default function AdminSidebar({
     onClose,
 }: AdminSidebarProps) {
     const pathname = usePathname();
+    const router = useRouter();
+
+    const handleLogout = async () => {
+        await apiFetch("auth/logout", { method: "POST" });
+        router.replace("/login");
+        router.refresh();
+    };
 
     return (
         <>
@@ -65,83 +77,67 @@ export default function AdminSidebar({
             )}
 
             <aside
-                className={`fixed inset-y-0 left-0 z-50 flex w-[255px] flex-col border-r border-[#e8eeeb] bg-white transition-transform duration-200 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"
+                className={`fixed inset-y-0 left-0 z-50 flex w-[286px] flex-col border-r border-[#e3e7eb] bg-white text-[#16263a] transition-transform duration-200 lg:translate-x-0 ${open ? "translate-x-0" : "-translate-x-full"
                     }`}
             >
-                <div className="flex h-[76px] items-center justify-between border-b border-[#e8eeeb] px-6">
-                    <Link href="/" className="flex items-center gap-3">
-                        <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#087e68] text-sm font-bold text-white">
-                            R
+                <div className="relative flex h-[252px] shrink-0 flex-col items-center justify-center border-b border-[#e5e8ed] px-5">
+                    <Link href="/admin" className="flex flex-col items-center text-center">
+                        <div className="flex h-[112px] w-[112px] items-center justify-center overflow-hidden rounded-full bg-[#ecfbf4]">
+                            <Image
+                                src="/512X512LOGO.jpeg"
+                                alt="Rendezvous logo"
+                                width={112}
+                                height={112}
+                                className="h-full w-full object-contain"
+                            />
                         </div>
-                        <div>
-                            <h1 className="text-[15px] font-bold tracking-wide">
-                                RENDEZVOUS
-                            </h1>
-                            <p className="text-[10px] tracking-[2px] text-gray-400">
-                                ADMIN PANEL
-                            </p>
-                        </div>
+                        <h1 className="mt-3 text-[25px] font-bold tracking-tight text-[#075b4e]">Admin portal</h1>
                     </Link>
 
                     <button
                         onClick={onClose}
-                        className="text-gray-400 lg:hidden"
+                        className="absolute right-3 top-3 rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 lg:hidden"
                         aria-label="Close menu"
                     >
                         <X size={19} />
                     </button>
                 </div>
 
-                <nav className="flex-1 space-y-7 overflow-y-auto px-4 py-7">
-                    {navigation.map((group) => (
-                        <div key={group.title}>
-                            <p className="mb-3 px-3 text-[10px] font-semibold tracking-[1.5px] text-gray-400">
-                                {group.title}
-                            </p>
+                <nav aria-label="Admin navigation" className="flex-1 space-y-1 overflow-y-auto px-[18px] py-5">
+                    {navigation.flatMap((group) => group.items).map((item) => {
+                        const Icon = item.icon;
+                        const active =
+                            item.href === "/admin" || item.href === "/admin/glocal"
+                                ? pathname === item.href
+                                : pathname === item.href ||
+                                pathname.startsWith(`${item.href}/`);
 
-                            <div className="space-y-1">
-                                {group.items.map((item) => {
-                                    const Icon = item.icon;
-                                    const active =
-                                        item.href === "/"
-                                            ? pathname === "/"
-                                            : pathname === item.href ||
-                                            pathname.startsWith(`${item.href}/`);
-
-                                    return (
-                                        <Link
-                                            key={item.name}
-                                            href={item.href}
-                                            onClick={onClose}
-                                            className={`flex items-center gap-3 rounded-lg px-3 py-2.5 text-[13px] font-medium transition ${active
-                                                ? "bg-[#eaf5f1] text-[#087e68]"
-                                                : "text-gray-500 hover:bg-gray-50 hover:text-gray-900"
-                                                }`}
-                                        >
-                                            <Icon size={17} strokeWidth={1.8} />
-                                            {item.name}
-                                            {item.name === "Notifications" && (
-                                                <span className="ml-auto h-2 w-2 rounded-full bg-[#087e68]" />
-                                            )}
-                                        </Link>
-                                    );
-                                })}
-                            </div>
-                        </div>
-                    ))}
+                        return (
+                            <Link
+                                key={item.name}
+                                href={item.href}
+                                onClick={onClose}
+                                className={`group flex min-h-11 items-center gap-3 rounded-lg px-3.5 py-2.5 text-[14px] font-medium transition ${active
+                                    ? "bg-[#079b70] text-white shadow-sm"
+                                    : "text-[#24344a] hover:bg-slate-100"
+                                    }`}
+                            >
+                                <Icon size={18} strokeWidth={1.8} className={active ? "text-white" : "text-slate-400 group-hover:text-slate-700"} />
+                                {item.name}
+                            </Link>
+                        );
+                    })}
                 </nav>
 
-                <div className="border-t border-[#e8eeeb] p-4">
-                    <div className="flex items-center gap-3 rounded-lg bg-gray-50 p-3">
-                        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#dceee8] text-sm font-semibold text-[#087e68]">
-                            A
-                        </div>
-                        <div className="min-w-0">
-                            <p className="truncate text-xs font-semibold">Administrator</p>
-                            <p className="text-[10px] text-gray-400">Rendezvous 2026</p>
-                        </div>
-                        <ChevronLeft size={16} className="ml-auto text-gray-400" />
+                <div className="flex shrink-0 items-center gap-3 border-t border-[#e5e8ed] px-4 py-4">
+                    <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#d9f5e7] text-sm font-bold text-[#07825f]">A</div>
+                    <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-[#17283d]">Admin</p>
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">Administrator</p>
                     </div>
+                    <button onClick={() => void handleLogout()} aria-label="Sign out" title="Sign out" className="rounded-lg bg-slate-50 p-2.5 text-slate-500 transition hover:bg-emerald-50 hover:text-emerald-700">
+                        <LogOut size={17} />
+                    </button>
                 </div>
             </aside>
         </>

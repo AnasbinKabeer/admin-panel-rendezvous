@@ -14,19 +14,19 @@ export default function StatCard({
     icon: Icon,
 }: StatCardProps) {
     return (
-        <div className="rounded-xl border border-[#e8eeeb] bg-white p-5">
+        <div className="group rounded-2xl border border-[#e6ebf1] bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/3%),0_8px_24px_rgb(15_23_42/3%)] transition hover:-translate-y-0.5 hover:shadow-[0_8px_28px_rgb(15_23_42/8%)]">
             <div className="flex items-start justify-between">
-                <p className="text-[13px] font-medium text-gray-500">{title}</p>
-                <div className="rounded-lg bg-[#eaf5f1] p-2 text-[#087e68]">
+                <p className="text-[13px] font-semibold text-slate-500">{title}</p>
+                <div className="rounded-xl bg-[#e9f7f2] p-2.5 text-[#087e68]">
                     <Icon size={18} strokeWidth={1.8} />
                 </div>
             </div>
 
-            <h3 className="mt-4 text-2xl font-semibold tracking-tight text-gray-900">
+            <h3 className="mt-5 text-[30px] font-bold tracking-tight text-slate-900">
                 {value}
             </h3>
 
-            <p className="mt-1 text-[11px] text-gray-400">{description}</p>
+            <p className="mt-1.5 text-xs text-slate-400">{description}</p>
         </div>
     );
 }

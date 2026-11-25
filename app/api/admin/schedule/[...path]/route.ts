@@ -1,30 +1,31 @@
 
+import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
-
-const BACKEND_URL = process.env.BACKEND_API_URL!;
+import { backendApiUrl } from "@/lib/backend-api";
 
 async function proxyRequest(
     request: NextRequest,
     context: { params: Promise<{ path: string[] }> }
 ) {
     try {
+        const token = (await cookies()).get("admin_token")?.value;
+        if (!token) {
+            return NextResponse.json({ success: false, message: "Unauthorized" }, { status: 401 });
+        }
+
         const { path } = await context.params;
 
         const searchParams = request.nextUrl.searchParams.toString();
 
-        const endpoint = `${BACKEND_URL}/api/schedule/${path.join("/")}${searchParams ? `?${searchParams}` : ""
+        const endpoint = `${backendApiUrl(`schedule/${path.map(encodeURIComponent).join("/")}`)}${searchParams ? `?${searchParams}` : ""
             }`;
 
         const headers = new Headers();
 
         headers.set("Content-Type", "application/json");
 
-        // Forward admin authentication cookie if your backend uses it.
-        const cookie = request.headers.get("cookie");
-        if (cookie) headers.set("Cookie", cookie);
-
-        const authorization = request.headers.get("authorization");
-        if (authorization) headers.set("Authorization", authorization);
+        headers.set("Authorization", `Bearer ${token}`);
+        headers.set("Cookie", `admin_token=${token}`);
 
         const response = await fetch(endpoint, {
             method: request.method,

@@ -1,5 +1,6 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
+import { backendApiUrl } from "@/lib/backend-api";
 
 export async function GET() {
     try {
@@ -13,7 +14,7 @@ export async function GET() {
         }
 
         const response = await fetch(
-            `${process.env.BACKEND_API_URL}/admin/notifications/options`,
+            backendApiUrl("admin/notifications/options"),
             {
                 headers: { Authorization: `Bearer ${token}` },
                 cache: "no-store",

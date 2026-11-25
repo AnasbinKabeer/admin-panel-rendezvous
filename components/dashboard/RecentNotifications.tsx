@@ -45,10 +45,10 @@ export default function RecentNotifications({
     }
 
     return (
-        <div className="rounded-xl border border-[#e8eeeb] bg-white">
-            <div className="flex items-center justify-between border-b border-[#e8eeeb] px-5 py-4">
+        <div className="overflow-hidden rounded-2xl border border-[#e6ebf1] bg-white shadow-[0_1px_2px_rgb(15_23_42/3%),0_8px_24px_rgb(15_23_42/3%)]">
+            <div className="flex items-center justify-between border-b border-[#e8edf2] px-5 py-4">
                 <div>
-                    <h2 className="text-sm font-semibold">
+                    <h2 className="text-sm font-bold text-slate-900">
                         Recent notifications
                     </h2>
                     <p className="mt-1 text-[11px] text-gray-400">
@@ -57,7 +57,7 @@ export default function RecentNotifications({
                 </div>
 
                 <a
-                    href="/notifications"
+                    href="/admin/notifications"
                     className="text-xs font-medium text-[#087e68] hover:underline"
                 >
                     View all
@@ -82,7 +82,7 @@ export default function RecentNotifications({
                         return (
                             <div
                                 key={`${item.title}-${item.created_at}-${index}`}
-                                className="flex items-start gap-3 px-5 py-4"
+                                className="flex items-start gap-3 px-5 py-4 transition hover:bg-slate-50/70"
                             >
                                 <div className="rounded-lg bg-gray-50 p-2 text-gray-500">
                                     <Icon size={17} />

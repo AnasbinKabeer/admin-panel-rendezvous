@@ -1,8 +1,7 @@
 
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
-
-const BACKEND_API_URL = process.env.BACKEND_API_URL;
+import { backendApiUrl } from "@/lib/backend-api";
 
 export async function adminBackendRequest(
     endpoint: string,
@@ -22,12 +21,8 @@ export async function adminBackendRequest(
             );
         }
 
-        if (!BACKEND_API_URL) {
-            throw new Error("BACKEND_API_URL is not configured");
-        }
-
         const response = await fetch(
-            `${BACKEND_API_URL}${endpoint}`,
+            backendApiUrl(endpoint),
             {
                 method: "POST",
                 headers: {

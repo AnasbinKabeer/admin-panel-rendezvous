@@ -1,4 +1,3 @@
-
 "use client";
 
 import {
@@ -34,7 +33,7 @@ import type {
     LiveStage,
     StageFormData,
     StageStatus,
-} from "../../types/live";
+} from "../../../types/live";
 
 const EMPTY_FORM: StageFormData = {
     name: "",

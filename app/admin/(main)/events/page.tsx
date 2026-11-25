@@ -100,6 +100,8 @@ export default function EventCatalogPage() {
     const [saving, setSaving] = useState(false);
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("all");
+    const [page, setPage] = useState(1);
+    const pageSize = 25;
     const [modalOpen, setModalOpen] = useState(false);
     const [editing, setEditing] = useState<FestivalEvent | null>(null);
     const [form, setForm] = useState<EventForm>(blankForm);
@@ -138,6 +140,12 @@ export default function EventCatalogPage() {
             return matchesQuery && matchesStatus;
         });
     }, [events, search, statusFilter]);
+
+    const pageCount = Math.max(1, Math.ceil(filteredEvents.length / pageSize));
+    const paginatedEvents = useMemo(
+        () => filteredEvents.slice((page - 1) * pageSize, page * pageSize),
+        [filteredEvents, page, pageSize]
+    );
 
     const openCreate = () => {
         setEditing(null);
@@ -253,7 +261,7 @@ export default function EventCatalogPage() {
                         { label: "Draft", key: "draft", count: counts.drafts },
                         { label: "Cancelled", key: "cancelled", count: events.filter((event) => event.status === "cancelled").length },
                     ].map((item) => (
-                        <button key={item.key} onClick={() => setStatusFilter(item.key)} className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${statusFilter === item.key ? "border-[#079b70] bg-[#079b70] text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
+                        <button key={item.key} onClick={() => { setStatusFilter(item.key); setPage(1); }} className={`rounded-lg border px-4 py-2 text-sm font-semibold transition ${statusFilter === item.key ? "border-[#079b70] bg-[#079b70] text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}>
                             {item.label} <span className={statusFilter === item.key ? "ml-1 text-white/80" : "ml-1 text-slate-400"}>{item.count}</span>
                         </button>
                     ))}
@@ -263,9 +271,9 @@ export default function EventCatalogPage() {
                     <div className="flex flex-col gap-3 border-b border-slate-100 p-4 sm:flex-row sm:items-center sm:justify-between">
                         <label className="relative block w-full sm:max-w-sm">
                             <Search size={17} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-                            <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search events" className={`${inputClass} pl-10`} />
+                            <input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Search events" className={`${inputClass} pl-10`} />
                         </label>
-                        <p className="text-xs font-medium text-slate-500">Showing {filteredEvents.length} of {events.length} events</p>
+                        <p className="text-xs font-medium text-slate-500">Showing {filteredEvents.length} matching events</p>
                     </div>
 
                     {loading ? (
@@ -290,7 +298,7 @@ export default function EventCatalogPage() {
                                     </tr>
                                 </thead>
                                 <tbody className="divide-y divide-slate-200">
-                                    {filteredEvents.map((event) => (
+                                    {paginatedEvents.map((event) => (
                                         <tr key={event.id} className="transition hover:bg-slate-50/70">
                                             <td className="px-5 py-3.5">
                                                 <p className="text-sm font-semibold text-slate-900">{event.title}</p>
@@ -317,6 +325,16 @@ export default function EventCatalogPage() {
                             </table>
                         </div>
                     )}
+                    <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3">
+                        <p className="text-xs text-slate-500">
+                            Showing {filteredEvents.length ? (page - 1) * pageSize + 1 : 0}–{Math.min(page * pageSize, filteredEvents.length)} of {filteredEvents.length}
+                        </p>
+                        <div className="flex items-center gap-2">
+                            <button disabled={page <= 1} onClick={() => setPage((current) => Math.max(1, current - 1))} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40">Previous</button>
+                            <span className="text-xs text-slate-500">Page {page} of {pageCount}</span>
+                            <button disabled={page >= pageCount} onClick={() => setPage((current) => Math.min(pageCount, current + 1))} className="rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 disabled:opacity-40">Next</button>
+                        </div>
+                    </div>
                 </section>
             </div>
 

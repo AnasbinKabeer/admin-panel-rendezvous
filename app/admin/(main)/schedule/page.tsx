@@ -288,6 +288,8 @@ export default function ScheduleAdminPage() {
     const [stageFilter, setStageFilter] = useState("all");
     const [categoryFilter, setCategoryFilter] = useState("all");
     const [dateFilter, setDateFilter] = useState("");
+    const [page, setPage] = useState(1);
+    const pageSize = 25;
 
     // Modal
     const [modalOpen, setModalOpen] = useState(false);
@@ -413,6 +415,13 @@ export default function ScheduleAdminPage() {
     ]);
 
     // --------------------------------------------------
+    const pageCount = Math.max(1, Math.ceil(filteredPrograms.length / pageSize));
+    const safePage = Math.min(page, pageCount);
+    const paginatedPrograms = filteredPrograms.slice(
+        (safePage - 1) * pageSize,
+        safePage * pageSize
+    );
+
     // FORM HELPERS
     // --------------------------------------------------
 
@@ -648,6 +657,7 @@ export default function ScheduleAdminPage() {
         setStageFilter("all");
         setCategoryFilter("all");
         setDateFilter("");
+        setPage(1);
     };
 
     // --------------------------------------------------
@@ -877,7 +887,7 @@ export default function ScheduleAdminPage() {
 
                             <input
                                 value={search}
-                                onChange={e => setSearch(e.target.value)}
+                                onChange={e => { setSearch(e.target.value); setPage(1); }}
                                 placeholder="Search programs..."
                                 className={`${inputClass} pl-9`}
                             />
@@ -886,7 +896,7 @@ export default function ScheduleAdminPage() {
 
                         <select
                             value={statusFilter}
-                            onChange={e => setStatusFilter(e.target.value)}
+                            onChange={e => { setStatusFilter(e.target.value); setPage(1); }}
                             className={inputClass}
                         >
                             <option value="all">All Status</option>
@@ -897,7 +907,7 @@ export default function ScheduleAdminPage() {
 
                         <select
                             value={stageFilter}
-                            onChange={e => setStageFilter(e.target.value)}
+                            onChange={e => { setStageFilter(e.target.value); setPage(1); }}
                             className={inputClass}
                         >
                             <option value="all">All Stages</option>
@@ -911,7 +921,7 @@ export default function ScheduleAdminPage() {
 
                         <select
                             value={categoryFilter}
-                            onChange={e => setCategoryFilter(e.target.value)}
+                            onChange={e => { setCategoryFilter(e.target.value); setPage(1); }}
                             className={inputClass}
                         >
                             <option value="all">All Categories</option>
@@ -926,7 +936,7 @@ export default function ScheduleAdminPage() {
                         <input
                             type="date"
                             value={dateFilter}
-                            onChange={e => setDateFilter(e.target.value)}
+                            onChange={e => { setDateFilter(e.target.value); setPage(1); }}
                             className={inputClass}
                         />
 
@@ -1008,7 +1018,7 @@ export default function ScheduleAdminPage() {
                                         </td>
                                     </tr>
                                 ) : (
-                                    filteredPrograms.map(program => (
+                                    paginatedPrograms.map(program => (
                                         <tr
                                             key={`${program.stage_name}-${program.id}`}
                                             className="group transition hover:bg-gray-50/80"
@@ -1123,16 +1133,15 @@ export default function ScheduleAdminPage() {
                         </table>
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-gray-100 px-5 py-3">
-
-                        <span className="text-xs text-gray-400">
-                            Schedule Management · Rendezvous
+                    <div className="flex flex-col gap-3 border-t border-gray-100 px-5 py-3 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-xs text-gray-500">
+                            Showing {filteredPrograms.length ? (safePage - 1) * pageSize + 1 : 0}–{Math.min(safePage * pageSize, filteredPrograms.length)} of {filteredPrograms.length} programs
                         </span>
-
-                        <span className="text-xs font-medium text-gray-500">
-                            {filteredPrograms.length} Results
-                        </span>
-
+                        <div className="flex items-center gap-2">
+                            <button disabled={safePage <= 1} onClick={() => setPage(current => Math.max(1, current - 1))} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 disabled:opacity-40">Previous</button>
+                            <span className="min-w-20 text-center text-xs text-gray-500">Page {safePage} of {pageCount}</span>
+                            <button disabled={safePage >= pageCount} onClick={() => setPage(current => Math.min(pageCount, current + 1))} className="rounded-lg border border-gray-200 px-3 py-1.5 text-xs font-semibold text-gray-700 disabled:opacity-40">Next</button>
+                        </div>
                     </div>
                 </div>
             </div>

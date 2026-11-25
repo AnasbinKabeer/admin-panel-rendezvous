@@ -81,6 +81,9 @@ export default function TransactionsPage() {
     const [search, setSearch] = useState("");
     const [typeFilter, setTypeFilter] = useState("all");
     const [dateFilter, setDateFilter] = useState("all");
+    const [page, setPage] = useState(1);
+    const [hasNextPage, setHasNextPage] = useState(false);
+    const pageSize = 25;
 
     const fetchTransactions = useCallback(async (refresh = false) => {
         if (refresh) {

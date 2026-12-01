@@ -483,15 +483,7 @@ export default function GlocalMerchantPage() {
                         </button>
 
                         <div>
-                            <div className="flex items-center gap-2">
-                                <Coins
-                                    size={19}
-                                    className="text-green-700"
-                                />
-                                <span className="text-xs font-black tracking-[0.18em] text-green-700">
-                                    GLOCAL MERCHANT
-                                </span>
-                            </div>
+
 
                             <h1 className="mt-1 text-2xl font-black tracking-tight text-[#123D29] sm:text-3xl">
                                 Point Redemption

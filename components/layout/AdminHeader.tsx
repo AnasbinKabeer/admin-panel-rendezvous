@@ -8,7 +8,7 @@ interface AdminHeaderProps {
 
 export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
     return (
-        <header className="sticky top-0 z-30 flex h-[60px] items-center justify-between border-b border-[#e5e8ed] bg-white/95 px-4 backdrop-blur-xl sm:px-6 lg:hidden">
+        <header className="mobile-header sticky top-0 z-30 flex min-h-[60px] items-center justify-between border-b border-[#e5e8ed] bg-white/95 px-4 backdrop-blur-xl sm:px-6 lg:hidden">
             <div className="flex min-w-0 items-center gap-3">
                 <button
                     onClick={onMenuClick}
@@ -17,7 +17,10 @@ export default function AdminHeader({ onMenuClick }: AdminHeaderProps) {
                 >
                     <Menu size={21} />
                 </button>
-                <span className="text-sm font-semibold text-slate-700">Admin portal</span>
+                <div className="min-w-0">
+                    <p className="text-sm font-bold leading-5 text-[#075b4e]">Rendezvous</p>
+                    <p className="text-[10px] font-medium leading-4 text-slate-500">Admin portal</p>
+                </div>
             </div>
         </header>
     );

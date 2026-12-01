@@ -2,12 +2,16 @@
 import { cookies } from "next/headers";
 import { NextResponse } from "next/server";
 import { backendApiUrl } from "@/lib/backend-api";
+import { requireAdminApiRole } from "@/lib/admin-api-auth";
 
 export async function adminBackendRequest(
     endpoint: string,
-    body: Record<string, unknown>
+    body: Record<string, unknown>,
+    allowedRoles: ("merchant" | "glocalAdmin" | "admin" | "superadmin")[] = ["merchant", "superadmin"]
 ) {
     try {
+        const denied = await requireAdminApiRole(allowedRoles);
+        if (denied) return denied;
         const cookieStore = await cookies();
         const token = cookieStore.get("admin_token")?.value;
 

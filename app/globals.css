@@ -109,6 +109,14 @@ textarea:focus-visible {
   }
 }
 
+.mobile-header {
+  padding-top: env(safe-area-inset-top);
+}
+
+.mobile-navigation {
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+}
+
 .admin-input {
   width: 100%;
   border: 1px solid #dce6de;

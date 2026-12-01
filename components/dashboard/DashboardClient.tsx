@@ -10,8 +10,9 @@ import {
 import StatCard from "@/components/dashboard/StatCard";
 import RecentNotifications from "@/components/dashboard/RecentNotifications";
 import QuickActions from "@/components/dashboard/QuickActions";
+import type { AdminRole } from "@/lib/admin-auth";
 
-interface DashboardData {
+export interface DashboardData {
   statistics: {
     participants: number;
     activeDevices: number;
@@ -30,11 +31,13 @@ interface DashboardData {
 interface DashboardClientProps {
   dashboardData: DashboardData | null;
   error: string | null;
+  role: AdminRole;
 }
 
 export default function DashboardClient({
   dashboardData,
   error,
+  role,
 }: DashboardClientProps) {
   const stats = dashboardData?.statistics;
 
@@ -160,7 +163,7 @@ export default function DashboardClient({
             </div>
           </section>
 
-          <QuickActions />
+          <QuickActions role={role} />
 
         </main>
   );

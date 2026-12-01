@@ -1,6 +1,7 @@
 import { cookies } from "next/headers";
 import { NextRequest, NextResponse } from "next/server";
 import { backendApiUrl } from "@/lib/backend-api";
+import { requireAdminApiRole } from "@/lib/admin-api-auth";
 
 async function getToken() {
     const cookieStore = await cookies();
@@ -9,6 +10,8 @@ async function getToken() {
 
 export async function GET() {
     try {
+        const denied = await requireAdminApiRole(["admin", "superadmin"]);
+        if (denied) return denied;
         const token = await getToken();
 
         if (!token) {
@@ -41,6 +44,8 @@ export async function GET() {
 
 export async function POST(request: NextRequest) {
     try {
+        const denied = await requireAdminApiRole(["admin", "superadmin"]);
+        if (denied) return denied;
         const token = await getToken();
 
         if (!token) {

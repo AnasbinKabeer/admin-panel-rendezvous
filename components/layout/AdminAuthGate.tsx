@@ -1,13 +1,12 @@
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import AdminShell from "@/components/layout/AdminShell";
+import { getSessionRole } from "@/lib/admin-auth";
 
 export default async function AdminAuthGate({
     children,
 }: Readonly<{ children: React.ReactNode }>) {
-    const token = (await cookies()).get("admin_token")?.value;
+    const role = await getSessionRole();
 
-    if (!token) redirect("/login");
+    if (!role) redirect("/login");
 
-    return <AdminShell>{children}</AdminShell>;
+    return children;
 }

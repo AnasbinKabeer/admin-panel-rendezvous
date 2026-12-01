@@ -37,7 +37,7 @@ export default function LoginPage() {
                 throw new Error(result.message || "Login failed");
             }
 
-            router.replace("/admin");
+            router.replace(result.redirectTo || "/admin");
             router.refresh();
         } catch (err) {
             setError(err instanceof Error ? err.message : "Something went wrong");

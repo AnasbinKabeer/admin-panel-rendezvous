@@ -1,11 +1,11 @@
 import {
     Coins,
-    Wallet,
     TrendingUp,
     Users,
     CalendarDays,
     ArrowUpRight,
 } from "lucide-react";
+import { requireAdminRole } from "@/lib/admin-auth";
 
 const stats = [
     {
@@ -34,7 +34,8 @@ const stats = [
     },
 ];
 
-export default function GlocalDashboard() {
+export default async function GlocalDashboard() {
+    await requireAdminRole(["glocalAdmin", "superadmin"]);
     return (
         <main className="admin-page space-y-7">
             <div className="flex flex-wrap items-end justify-between gap-4">
@@ -48,7 +49,7 @@ export default function GlocalDashboard() {
                 </div>
 
                 <div className="rounded-lg bg-[#EAF2EC] px-4 py-2 text-xs font-semibold text-[#183C30]">
-                    Rendezvous '26
+                    Rendezvous ’26
                 </div>
             </div>
 

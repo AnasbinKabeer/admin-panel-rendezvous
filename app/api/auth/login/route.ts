@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { backendApiUrl } from "@/lib/backend-api";
+import { roleFromAdmin, roleHome, signAdminRole } from "@/lib/admin-auth";
 
 export async function POST(request: NextRequest) {
     try {
@@ -31,19 +32,34 @@ export async function POST(request: NextRequest) {
             );
         }
 
+        const admin = result.admin ?? result.user ?? result.data?.admin ??
+            (result.role ? { role: result.role } : null);
+        const role = roleFromAdmin(admin);
+        if (!role) {
+            return NextResponse.json(
+                { success: false, message: "This account does not have a supported admin portal role." },
+                { status: 403 }
+            );
+        }
+
         const res = NextResponse.json({
             success: true,
             message: "Login successful",
-            admin: result.admin,
+            admin,
+            role,
+            redirectTo: roleHome(role),
         });
 
-        res.cookies.set("admin_token", result.token, {
+        const cookieOptions = {
             httpOnly: true,
             secure: process.env.NODE_ENV === "production",
-            sameSite: "lax",
+            sameSite: "lax" as const,
             path: "/",
             maxAge: 8 * 60 * 60,
-        });
+        };
+        res.cookies.set("admin_token", result.token, cookieOptions);
+        res.cookies.set("admin_role", role, cookieOptions);
+        res.cookies.set("admin_role_sig", signAdminRole(result.token, role), cookieOptions);
 
         return res;
     } catch (error) {

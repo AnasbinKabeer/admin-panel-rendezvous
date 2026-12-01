@@ -64,6 +64,7 @@ export default function GlocalMerchantPage() {
     const [student, setStudent] = useState<Student | null>(null);
 
     const [amount, setAmount] = useState("");
+    const [hasSuggestedAmount, setHasSuggestedAmount] = useState(false);
     const [error, setError] = useState("");
 
     const [receipt, setReceipt] = useState<Receipt | null>(null);
@@ -124,7 +125,7 @@ export default function GlocalMerchantPage() {
     // PREVIEW STUDENT
     // ------------------------------------------------
 
-    const previewStudent = async (token: string) => {
+    const previewStudent = async (token: string, suggestedAmount?: number) => {
         if (!token || processingRef.current) return;
 
         processingRef.current = true;
@@ -132,7 +133,8 @@ export default function GlocalMerchantPage() {
         setError("");
         setStudent(null);
         setReceipt(null);
-        setAmount("");
+        setAmount(suggestedAmount && Number.isInteger(suggestedAmount) && suggestedAmount > 0 ? String(suggestedAmount) : "");
+        setHasSuggestedAmount(Boolean(suggestedAmount && Number.isInteger(suggestedAmount) && suggestedAmount > 0));
         setQrToken(token);
 
         try {
@@ -222,7 +224,19 @@ export default function GlocalMerchantPage() {
                     if (processingRef.current) return;
 
                     await stopScanner();
-                    await previewStudent(decodedText);
+                    let token = decodedText;
+                    let suggestedAmount: number | undefined;
+                    try {
+                        const payload = JSON.parse(decodedText);
+                        if (payload && typeof payload.qrToken === "string") {
+                            token = payload.qrToken;
+                            const amount = Number(payload.amount);
+                            if (Number.isInteger(amount) && amount > 0) suggestedAmount = amount;
+                        }
+                    } catch {
+                        // Older QR codes contain the opaque token directly.
+                    }
+                    await previewStudent(token, suggestedAmount);
                 },
                 () => { }
             );
@@ -681,6 +695,11 @@ export default function GlocalMerchantPage() {
                                                 Max {student.balance} GP
                                             </span>
                                         </div>
+                                        {hasSuggestedAmount && (
+                                            <p className="mt-2 text-xs font-medium text-amber-700">
+                                                Cart total prefilled from the QR. Verify it against the order before redeeming.
+                                            </p>
+                                        )}
 
                                         <div className="mt-3 flex items-center gap-3">
                                             <button

@@ -4,14 +4,21 @@ import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import DashboardClient from "@/components/dashboard/DashboardClient";
 import { backendApiUrl } from "@/lib/backend-api";
+import { requireAdminRole } from "@/lib/admin-auth";
+import type { DashboardData } from "@/components/dashboard/DashboardClient";
 
 async function DashboardContent() {
+    const role = await requireAdminRole(["admin", "superadmin"]);
     const cookieStore = await cookies();
     const token = cookieStore.get("admin_token")?.value;
 
     if (!token) {
         redirect("/login");
     }
+
+    let dashboardData: DashboardData | null = null;
+    let errorMessage: string | null = null;
+    let shouldRedirect = false;
 
     try {
         const response = await fetch(
@@ -25,45 +32,20 @@ async function DashboardContent() {
         );
 
         if (response.status === 401 || response.status === 403) {
-            redirect("/login");
+            shouldRedirect = true;
+        } else if (!response.ok) {
+            errorMessage = "Unable to load dashboard statistics.";
+        } else {
+            const result = await response.json();
+            dashboardData = result.data as DashboardData;
         }
-
-        if (!response.ok) {
-            return (
-                <DashboardClient
-                    dashboardData={null}
-                    error="Unable to load dashboard statistics."
-                />
-            );
-        }
-
-        const result = await response.json();
-
-        return (
-            <DashboardClient
-                dashboardData={result.data}
-                error={null}
-            />
-        );
     } catch (error) {
-        // Preserve Next.js redirect errors
-        if (
-            error &&
-            typeof error === "object" &&
-            "digest" in error &&
-            typeof error.digest === "string" &&
-            error.digest.startsWith("NEXT_REDIRECT")
-        ) {
-            throw error;
-        }
-
-        return (
-            <DashboardClient
-                dashboardData={null}
-                error="Cannot connect to the backend API."
-            />
-        );
+        console.error("Dashboard API:", error);
+        errorMessage = "Cannot connect to the backend API.";
     }
+
+    if (shouldRedirect) redirect("/login");
+    return <DashboardClient dashboardData={dashboardData} error={errorMessage} role={role} />;
 }
 
 function DashboardSkeleton() {

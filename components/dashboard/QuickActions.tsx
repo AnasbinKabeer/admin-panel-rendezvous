@@ -6,6 +6,7 @@ import {
     Trophy,
     ArrowUpRight,
 } from "lucide-react";
+import type { AdminRole } from "@/lib/admin-auth";
 
 const actions = [
     {
@@ -13,28 +14,40 @@ const actions = [
         description: "Broadcast an update to participants",
         icon: Send,
         href: "/admin/notifications",
+        roles: ["admin", "superadmin"],
     },
     {
         title: "Manage Glocal wallets",
         description: "View student points and wallets",
         icon: Users,
         href: "/admin/glocal/wallets",
+        roles: ["superadmin"],
     },
     {
         title: "Manage schedule",
         description: "View and update the event schedule",
         icon: CalendarPlus,
         href: "/admin/schedule",
+        roles: ["admin", "superadmin"],
     },
     {
         title: "Glocal activities",
         description: "Manage points activities",
         icon: Trophy,
         href: "/admin/glocal/activities",
+        roles: ["glocalAdmin", "superadmin"],
+    },
+    {
+        title: "Award competition winners",
+        description: "Give fixed Glocal Points for podium places",
+        icon: Trophy,
+        href: "/admin/glocal/awards",
+        roles: ["glocalAdmin", "superadmin"],
     },
 ];
 
-export default function QuickActions() {
+export default function QuickActions({ role }: { role: AdminRole }) {
+    const visibleActions = actions.filter((action) => action.roles.includes(role));
     return (
         <div className="rounded-2xl border border-[#e6ebf1] bg-white p-5 shadow-[0_1px_2px_rgb(15_23_42/3%),0_8px_24px_rgb(15_23_42/3%)] sm:p-6">
             <h2 className="text-sm font-bold text-slate-900">Quick actions</h2>
@@ -43,7 +56,7 @@ export default function QuickActions() {
             </p>
 
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-                {actions.map((action) => {
+                {visibleActions.map((action) => {
                     const Icon = action.icon;
 
                     return (

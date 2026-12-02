@@ -11,16 +11,9 @@ import {
     ArrowLeft,
     Camera,
     CheckCircle2,
-    Coins,
     Loader2,
-    LockKeyhole,
-    Minus,
-    Plus,
-    RefreshCw,
     ScanLine,
-    ShieldCheck,
     ShoppingBag,
-    UserRound,
     X,
     AlertCircle,
 } from "lucide-react";
@@ -55,7 +48,6 @@ export default function GlocalMerchantPage() {
     const processingRef = useRef(false);
 
     const [cameraOpen, setCameraOpen] = useState(false);
-    const [scanning, setScanning] = useState(false);
 
     const [loadingPreview, setLoadingPreview] = useState(false);
     const [redeeming, setRedeeming] = useState(false);
@@ -117,7 +109,6 @@ export default function GlocalMerchantPage() {
             scannerRef.current = null;
         }
 
-        setScanning(false);
         setCameraOpen(false);
     }, []);
 
@@ -241,7 +232,6 @@ export default function GlocalMerchantPage() {
                 () => { }
             );
 
-            setScanning(true);
         } catch (err: any) {
             console.error("Camera error:", err);
 
@@ -372,474 +362,241 @@ export default function GlocalMerchantPage() {
     };
 
     // ------------------------------------------------
-    // SUCCESS SCREEN
+    // GOOGLE PAY-INSPIRED PAYMENT UI
     // ------------------------------------------------
 
     if (receipt) {
         return (
-            <main className="admin-page flex min-h-[70vh] items-center justify-center">
-                <div className="w-full max-w-md rounded-3xl bg-white p-8 shadow-sm border border-gray-100 text-center">
-                    <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-green-50">
-                        <CheckCircle2
-                            size={42}
-                            className="text-green-600"
-                        />
-                    </div>
-
-                    <p className="mt-6 text-sm font-semibold text-green-700">
-                        REDEMPTION SUCCESSFUL
-                    </p>
-
-                    <h1 className="mt-2 text-3xl font-black text-[#123D29]">
-                        {receipt.amount.toLocaleString("en-IN")} GP
-                    </h1>
-
-                    <p className="mt-2 text-sm text-gray-500">
-                        Points successfully redeemed.
-                    </p>
-
-                    <div className="mt-7 rounded-2xl bg-gray-50 p-5 text-left">
-                        <div className="flex justify-between py-2">
-                            <span className="text-sm text-gray-500">
-                                Student
-                            </span>
-                            <span className="text-sm font-bold text-gray-800">
-                                {receipt.studentName}
-                            </span>
-                        </div>
-
-                        <div className="flex justify-between py-2">
-                            <span className="text-sm text-gray-500">
-                                Jamia No
-                            </span>
-                            <span className="text-sm font-bold text-gray-800">
-                                {receipt.jamiaNo}
-                            </span>
-                        </div>
-
-                        <div className="flex justify-between py-2">
-                            <span className="text-sm text-gray-500">
-                                Redeemed
-                            </span>
-                            <span className="text-sm font-bold text-red-600">
-                                -{receipt.amount} GP
-                            </span>
-                        </div>
-
-                        <div className="mt-3 border-t border-gray-200 pt-4 flex justify-between">
-                            <span className="text-sm font-bold text-gray-700">
-                                Remaining balance
-                            </span>
-                            <span className="text-lg font-black text-green-700">
-                                {receipt.balanceAfter} GP
-                            </span>
-                        </div>
-
-                        {receipt.reference && (
-                            <p className="mt-4 text-[10px] text-gray-400">
-                                Reference: {receipt.reference}
+            <main className="admin-page min-h-[100dvh] bg-[#f6f8fc] px-4 py-6">
+                <div className="mx-auto flex min-h-[calc(100dvh-3rem)] w-full max-w-md items-center">
+                    <section className="w-full overflow-hidden rounded-[2rem] bg-white text-center shadow-[0_12px_50px_rgba(20,40,80,0.08)]">
+                        <div className="px-6 pb-7 pt-10">
+                            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-[#e6f4ea]">
+                                <CheckCircle2 size={42} className="text-[#188038]" strokeWidth={2.2} />
+                            </div>
+                            <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-[#188038]">
+                                Payment complete
                             </p>
-                        )}
-                    </div>
+                            <h1 className="mt-2 text-[2.65rem] font-semibold tracking-tight text-[#202124]">
+                                {receipt.amount.toLocaleString("en-IN")} <span className="text-xl font-medium text-gray-500">GP</span>
+                            </h1>
+                            <p className="mt-1 text-sm text-[#5f6368]">Glocal Points redeemed successfully</p>
+                        </div>
 
-                    <button
-                        onClick={() => {
-                            setReceipt(null);
-                            setError("");
-                        }}
-                        className="mt-7 w-full rounded-xl bg-[#123D29] py-4 text-sm font-bold text-white hover:bg-[#174B32]"
-                    >
-                        Scan next student
-                    </button>
+                        <div className="mx-5 rounded-2xl border border-[#e8eaed] bg-[#f8fafd] p-4 text-left">
+                            <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#5f6368]">Transaction details</p>
+                            <div className="flex justify-between gap-4 py-2 text-sm">
+                                <span className="text-[#5f6368]">Paid to</span>
+                                <span className="text-right font-semibold text-[#202124]">{receipt.studentName}</span>
+                            </div>
+                            <div className="flex justify-between gap-4 py-2 text-sm">
+                                <span className="text-[#5f6368]">Jamia number</span>
+                                <span className="font-medium text-[#202124]">{receipt.jamiaNo}</span>
+                            </div>
+                            <div className="flex justify-between gap-4 py-2 text-sm">
+                                <span className="text-[#5f6368]">Redeemed</span>
+                                <span className="font-semibold text-[#202124]">−{receipt.amount} GP</span>
+                            </div>
+                            <div className="mt-2 flex justify-between gap-4 border-t border-dashed border-gray-300 pt-4">
+                                <span className="text-sm font-semibold text-[#5f6368]">Wallet balance</span>
+                                <span className="text-base font-bold text-[#188038]">{receipt.balanceAfter.toLocaleString("en-IN")} GP</span>
+                            </div>
+                            {receipt.reference && (
+                                <p className="mt-3 break-all text-[10px] text-gray-400">Ref: {receipt.reference}</p>
+                            )}
+                        </div>
 
-                    <button
-                        onClick={() => router.back()}
-                        className="mt-3 w-full py-3 text-sm font-semibold text-gray-500"
-                    >
-                        Back to dashboard
-                    </button>
+                        <div className="space-y-2 p-5">
+                            <button
+                                onClick={() => { setReceipt(null); setError(""); }}
+                                className="min-h-14 w-full rounded-full bg-[#123D29] px-5 text-sm font-semibold text-white transition active:scale-[0.99]"
+                            >
+                                New payment
+                            </button>
+                            <button onClick={() => router.back()} className="min-h-11 w-full rounded-full text-sm font-semibold text-[#5f6368]">
+                                Back to dashboard
+                            </button>
+                        </div>
+                    </section>
                 </div>
             </main>
         );
     }
 
-    // ------------------------------------------------
-    // MAIN PAGE
-    // ------------------------------------------------
-
     return (
-        <main className="admin-page">
-            <div className="space-y-6">
+        <main className="admin-page min-h-[100dvh] bg-[#f6f8fc] px-3 pb-8 pt-3 sm:px-6 sm:pt-6">
+            <div className="mx-auto w-full max-w-md">
+                <header className="mb-5 flex items-center gap-3 px-1">
+                    <button
+                        onClick={() => router.back()}
+                        aria-label="Go back"
+                        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white text-[#3c4043] shadow-sm ring-1 ring-black/5 active:bg-gray-100"
+                    >
+                        <ArrowLeft size={19} />
+                    </button>
+                    <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#5f6368]">Glocal merchant</p>
+                        <h1 className="text-lg font-semibold tracking-tight text-[#202124]">Accept payment</h1>
+                    </div>
+                    <div className="ml-auto flex h-9 w-9 items-center justify-center rounded-full bg-[#e6f4ea] text-[#188038]">
+                        <ShoppingBag size={17} />
+                    </div>
+                </header>
 
-                {/* HEADER */}
+                {error && (
+                    <div role="alert" className="mb-3 flex items-start gap-2 rounded-2xl border border-red-100 bg-[#fce8e6] p-3 text-sm text-[#b3261e]">
+                        <AlertCircle size={17} className="mt-0.5 shrink-0" />
+                        <span>{error}</span>
+                    </div>
+                )}
 
-                <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
-                    <div className="flex items-center gap-4">
-                        <button
-                            onClick={() => router.back()}
-                            className="flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50"
-                        >
-                            <ArrowLeft size={20} />
-                        </button>
-
-                        <div>
-
-
-                            <h1 className="mt-1 text-2xl font-black tracking-tight text-[#123D29] sm:text-3xl">
-                                Point Redemption
-                            </h1>
-
-                            <p className="mt-1 text-sm text-gray-500">
-                                Verify students and process Glocal transactions.
+                {!student && !loadingPreview && (
+                    <section className="overflow-hidden rounded-[1.75rem] bg-white shadow-[0_8px_30px_rgba(20,40,80,0.06)] ring-1 ring-black/[0.04]">
+                        <div className="px-5 pb-5 pt-6 text-center">
+                            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#e8f0fe] text-[#1a73e8]">
+                                <ScanLine size={29} />
+                            </div>
+                            <h2 className="mt-4 text-xl font-semibold tracking-tight text-[#202124]">Scan to get started</h2>
+                            <p className="mx-auto mt-1 max-w-[260px] text-sm leading-5 text-[#5f6368]">
+                                Ask the student to open their Glocal QR code.
                             </p>
                         </div>
-                    </div>
 
-                    <div className="flex items-center gap-2 rounded-full border border-green-100 bg-green-50 px-4 py-2">
-                        <ShieldCheck
-                            size={16}
-                            className="text-green-700"
-                        />
-                        <span className="text-xs font-bold text-green-800">
-                            Secure merchant session
-                        </span>
-                    </div>
-                </div>
-
-                {/* TOP BANNER */}
-
-                <div className="relative mb-7 overflow-hidden rounded-3xl bg-gradient-to-br from-[#174B32] via-[#0D3825] to-[#06291B] p-7 text-white sm:p-9">
-                    <div className="absolute -right-16 -top-24 h-72 w-72 rounded-full border border-white/10" />
-                    <div className="absolute -right-5 -top-14 h-52 w-52 rounded-full border border-white/10" />
-
-                    <div className="relative z-10 max-w-xl">
-                        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-green-100">
-                            <ShoppingBag size={14} />
-                            Glocal Store & Merchant
-                        </div>
-
-                        <h2 className="text-2xl font-black sm:text-3xl">
-                            Make every point count.
-                        </h2>
-
-                        <p className="mt-3 text-sm leading-6 text-green-100/75">
-                            Scan the student's dynamic QR, verify their
-                            wallet and securely redeem the requested points.
-                        </p>
-                    </div>
-                </div>
-
-                {/* MAIN GRID */}
-
-                <div className="grid gap-6 lg:grid-cols-[1.05fr_0.95fr]">
-
-                    {/* LEFT: SCANNER */}
-
-                    <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
-                        <div className="border-b border-gray-100 p-6">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <h2 className="text-lg font-extrabold text-[#123D29]">
-                                        Scan student QR
-                                    </h2>
-                                    <p className="mt-1 text-xs text-gray-500">
-                                        Position the QR inside the scanning area.
-                                    </p>
+                        {cameraOpen ? (
+                            <div className="px-4 pb-5">
+                                <div className="overflow-hidden rounded-2xl bg-black">
+                                    <div id="glocal-qr-reader" className="min-h-[280px] w-full" />
                                 </div>
-
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
-                                    <ScanLine size={22} />
-                                </div>
+                                <button onClick={stopScanner} className="mt-3 min-h-12 w-full rounded-full border border-[#dadce0] text-sm font-semibold text-[#3c4043] active:bg-gray-50">
+                                    <X size={16} className="mr-2 inline" /> Close scanner
+                                </button>
                             </div>
-                        </div>
+                        ) : (
+                            <div className="px-5 pb-6">
+                                <button
+                                    onClick={startScanner}
+                                    className="flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#123D29] px-5 text-sm font-semibold text-white shadow-sm transition active:scale-[0.99]"
+                                >
+                                    <Camera size={19} /> Scan student QR
+                                </button>
+                                <p className="mt-3 text-center text-[11px] text-[#80868b]">
+                                    Secure, one-time QR verification
+                                </p>
+                            </div>
+                        )}
+                    </section>
+                )}
 
-                        <div className="p-6">
-                            {cameraOpen ? (
-                                <div>
-                                    <div className="overflow-hidden rounded-2xl border border-gray-200 bg-black">
-                                        <div
-                                            id="glocal-qr-reader"
-                                            className="min-h-[300px] w-full"
-                                        />
-                                    </div>
+                {loadingPreview && (
+                    <section className="flex min-h-64 flex-col items-center justify-center rounded-[1.75rem] bg-white p-6 shadow-sm">
+                        <Loader2 size={30} className="animate-spin text-[#188038]" />
+                        <p className="mt-3 text-sm font-medium text-[#5f6368]">Verifying payment account…</p>
+                    </section>
+                )}
 
-                                    <button
-                                        onClick={stopScanner}
-                                        className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl border border-gray-200 py-3 text-sm font-bold text-gray-600 hover:bg-gray-50"
-                                    >
-                                        <X size={17} />
-                                        Close camera
-                                    </button>
+                {student && (
+                    <section className="overflow-hidden rounded-[1.75rem] bg-white shadow-[0_8px_30px_rgba(20,40,80,0.06)] ring-1 ring-black/[0.04]">
+                        <div className="px-5 pt-5">
+                            <div className="flex items-center gap-3">
+                                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#e8f0fe] text-lg font-semibold text-[#1967d2]">
+                                    {student.name.trim().charAt(0).toUpperCase()}
                                 </div>
-                            ) : (
-                                <div className="flex min-h-[300px] flex-col items-center justify-center rounded-2xl border-2 border-dashed border-green-200 bg-[#F7FAF7] px-5 text-center">
-                                    <div className="flex h-20 w-20 items-center justify-center rounded-3xl bg-green-100 text-green-700">
-                                        <Camera size={34} />
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex items-center gap-1 text-[11px] font-semibold text-[#188038]">
+                                        <CheckCircle2 size={13} /> VERIFIED ACCOUNT
                                     </div>
-
-                                    <h3 className="mt-5 text-base font-extrabold text-[#123D29]">
-                                        Ready to scan?
-                                    </h3>
-
-                                    <p className="mt-2 max-w-xs text-xs leading-5 text-gray-500">
-                                        Start your camera and scan the
-                                        student's Glocal redemption QR.
-                                    </p>
-
-                                    <button
-                                        onClick={startScanner}
-                                        className="mt-6 flex items-center justify-center gap-2 rounded-xl bg-[#123D29] px-7 py-3.5 text-sm font-bold text-white shadow-lg shadow-green-900/10 hover:bg-[#174B32]"
-                                    >
-                                        <ScanLine size={17} />
-                                        Open QR Scanner
-                                    </button>
+                                    <h2 className="truncate text-base font-semibold text-[#202124]">{student.name}</h2>
+                                    <p className="text-xs text-[#5f6368]">Jamia No. {student.jamiaNo}</p>
                                 </div>
-                            )}
+                                <button
+                                    onClick={() => { setStudent(null); setQrToken(""); setAmount(""); setError(""); }}
+                                    aria-label="Change student"
+                                    className="rounded-full p-2 text-[#5f6368] hover:bg-gray-100"
+                                >
+                                    <X size={18} />
+                                </button>
+                            </div>
 
-                            <div className="mt-5 flex items-start gap-3 rounded-xl bg-amber-50 p-4">
-                                <LockKeyhole
-                                    size={17}
-                                    className="mt-0.5 shrink-0 text-amber-700"
-                                />
-                                <p className="text-xs leading-5 text-amber-800">
-                                    Each QR is temporary. Only proceed
-                                    after the backend successfully verifies
-                                    the student's token.
+                            <div className="mt-5 rounded-2xl bg-[#f8fafd] px-4 py-3">
+                                <div className="flex items-center justify-between">
+                                    <span className="text-xs font-medium text-[#5f6368]">Available Glocal balance</span>
+                                    <span className="rounded-full bg-[#e6f4ea] px-2.5 py-1 text-[10px] font-semibold text-[#188038]">ACTIVE</span>
+                                </div>
+                                <p className="mt-1 text-2xl font-semibold tracking-tight text-[#202124]">
+                                    {student.balance.toLocaleString("en-IN")} <span className="text-sm font-medium text-[#5f6368]">GP</span>
                                 </p>
                             </div>
                         </div>
-                    </section>
 
-                    {/* RIGHT: STUDENT & REDEMPTION */}
-
-                    <section className="overflow-hidden rounded-3xl border border-gray-100 bg-white shadow-sm">
-                        <div className="border-b border-gray-100 p-6">
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <h2 className="text-lg font-extrabold text-[#123D29]">
-                                        Student verification
-                                    </h2>
-                                    <p className="mt-1 text-xs text-gray-500">
-                                        Student details and redemption amount.
-                                    </p>
+                        <div className="px-5 pb-5 pt-6">
+                            <div className="text-center">
+                                <p className="text-xs font-medium text-[#5f6368]">Enter amount to redeem</p>
+                                <div className="mt-2 flex items-baseline justify-center gap-2 border-b border-[#dadce0] pb-3">
+                                    <span className="text-3xl font-normal text-[#5f6368]">GP</span>
+                                    <input
+                                        id="redeem-amount"
+                                        type="number"
+                                        inputMode="numeric"
+                                        min="1"
+                                        max={student.balance}
+                                        step="1"
+                                        value={amount}
+                                        onChange={(e) => { setAmount(e.target.value); setError(""); }}
+                                        placeholder="0"
+                                        className="w-44 min-w-0 bg-transparent text-center text-5xl font-semibold tracking-tight text-[#202124] outline-none placeholder:text-[#dadce0]"
+                                    />
                                 </div>
+                                <p className="mt-2 text-[11px] text-[#80868b]">Maximum {student.balance.toLocaleString("en-IN")} GP</p>
+                            </div>
 
-                                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-green-50 text-green-700">
-                                    <UserRound size={22} />
+                            {hasSuggestedAmount && (
+                                <p className="mt-3 rounded-xl bg-[#fef7e0] px-3 py-2 text-xs leading-5 text-[#8a5b00]">
+                                    Cart total was added automatically. Verify the amount before proceeding.
+                                </p>
+                            )}
+
+                            <div className="mt-5 grid grid-cols-4 gap-2">
+                                {[10, 25, 50, 100].map((value) => (
+                                    <button
+                                        key={value}
+                                        type="button"
+                                        disabled={value > student.balance}
+                                        onClick={() => changeAmount(value)}
+                                        className={`min-h-11 rounded-full border text-xs font-semibold transition ${numericAmount === value
+                                                ? "border-[#123D29] bg-[#e6f4ea] text-[#123D29]"
+                                                : "border-[#dadce0] bg-white text-[#3c4043] active:bg-gray-50"
+                                            } disabled:cursor-not-allowed disabled:opacity-30`}
+                                    >
+                                        {value} GP
+                                    </button>
+                                ))}
+                            </div>
+
+                            <div className="mt-5 rounded-2xl border border-[#e8eaed] px-4 py-3">
+                                <div className="flex justify-between text-xs">
+                                    <span className="text-[#5f6368]">Payment to</span>
+                                    <span className="font-medium text-[#202124]">Glocal Merchant</span>
+                                </div>
+                                <div className="mt-2 flex justify-between text-xs">
+                                    <span className="text-[#5f6368]">Amount</span>
+                                    <span className="font-semibold text-[#202124]">{numericAmount.toLocaleString("en-IN")} GP</span>
                                 </div>
                             </div>
-                        </div>
 
-                        <div className="p-6">
-                            {loadingPreview ? (
-                                <div className="flex min-h-[250px] flex-col items-center justify-center">
-                                    <Loader2
-                                        size={32}
-                                        className="animate-spin text-green-700"
-                                    />
-                                    <p className="mt-4 text-sm font-semibold text-gray-500">
-                                        Verifying student wallet...
-                                    </p>
-                                </div>
-                            ) : student ? (
-                                <div>
-                                    <div className="rounded-2xl border border-green-100 bg-green-50/60 p-5">
-                                        <div className="flex items-start justify-between">
-                                            <div>
-                                                <p className="text-[10px] font-bold uppercase tracking-widest text-green-700">
-                                                    Verified student
-                                                </p>
-                                                <h3 className="mt-2 text-xl font-black text-[#123D29]">
-                                                    {student.name}
-                                                </h3>
-                                                <p className="mt-1 text-xs font-semibold text-gray-500">
-                                                    Jamia No: {student.jamiaNo}
-                                                </p>
-                                            </div>
-
-                                            <CheckCircle2
-                                                size={24}
-                                                className="text-green-600"
-                                            />
-                                        </div>
-
-                                        <div className="mt-5 rounded-xl bg-white p-4">
-                                            <p className="text-xs font-medium text-gray-500">
-                                                Available balance
-                                            </p>
-                                            <div className="mt-1 flex items-baseline gap-2">
-                                                <span className="text-3xl font-black text-[#123D29]">
-                                                    {student.balance.toLocaleString("en-IN")}
-                                                </span>
-                                                <span className="text-xs font-black text-green-700">
-                                                    GP
-                                                </span>
-                                            </div>
-                                        </div>
-                                    </div>
-
-                                    <div className="mt-7">
-                                        <div className="flex items-center justify-between">
-                                            <label className="text-sm font-extrabold text-[#123D29]">
-                                                Redemption amount
-                                            </label>
-                                            <span className="text-[10px] font-semibold text-gray-400">
-                                                Max {student.balance} GP
-                                            </span>
-                                        </div>
-                                        {hasSuggestedAmount && (
-                                            <p className="mt-2 text-xs font-medium text-amber-700">
-                                                Cart total prefilled from the QR. Verify it against the order before redeeming.
-                                            </p>
-                                        )}
-
-                                        <div className="mt-3 flex items-center gap-3">
-                                            <button
-                                                onClick={() =>
-                                                    changeAmount(numericAmount - 10)
-                                                }
-                                                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50"
-                                            >
-                                                <Minus size={18} />
-                                            </button>
-
-                                            <div className="flex h-14 flex-1 items-center justify-center rounded-xl border border-gray-200 bg-gray-50">
-                                                <input
-                                                    type="number"
-                                                    min="1"
-                                                    max={student.balance}
-                                                    step="1"
-                                                    value={amount}
-                                                    onChange={(e) => {
-                                                        setAmount(e.target.value);
-                                                        setError("");
-                                                    }}
-                                                    placeholder="0"
-                                                    className="w-full bg-transparent text-center text-2xl font-black text-[#123D29] outline-none"
-                                                />
-                                                <span className="mr-4 text-xs font-black text-green-700">
-                                                    GP
-                                                </span>
-                                            </div>
-
-                                            <button
-                                                onClick={() =>
-                                                    changeAmount(numericAmount + 10)
-                                                }
-                                                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-gray-200 text-gray-600 hover:bg-gray-50"
-                                            >
-                                                <Plus size={18} />
-                                            </button>
-                                        </div>
-
-                                        <div className="mt-3 grid grid-cols-4 gap-2">
-                                            {[10, 25, 50, 100].map((value) => (
-                                                <button
-                                                    key={value}
-                                                    disabled={value > student.balance}
-                                                    onClick={() =>
-                                                        changeAmount(value)
-                                                    }
-                                                    className="rounded-lg border border-gray-200 py-2 text-xs font-bold text-gray-600 hover:border-green-400 hover:bg-green-50 disabled:cursor-not-allowed disabled:opacity-30"
-                                                >
-                                                    {value}
-                                                </button>
-                                            ))}
-                                        </div>
-
-                                        {error && (
-                                            <div className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 p-3 text-xs text-red-700">
-                                                <AlertCircle
-                                                    size={16}
-                                                    className="shrink-0"
-                                                />
-                                                {error}
-                                            </div>
-                                        )}
-
-                                        <button
-                                            onClick={redeemPoints}
-                                            disabled={
-                                                redeeming ||
-                                                !amount ||
-                                                numericAmount <= 0 ||
-                                                numericAmount > student.balance
-                                            }
-                                            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#123D29] py-4 text-sm font-bold text-white shadow-lg shadow-green-900/10 hover:bg-[#174B32] disabled:cursor-not-allowed disabled:opacity-40"
-                                        >
-                                            {redeeming ? (
-                                                <Loader2
-                                                    size={18}
-                                                    className="animate-spin"
-                                                />
-                                            ) : (
-                                                <ShoppingBag size={18} />
-                                            )}
-
-                                            {redeeming
-                                                ? "Processing redemption..."
-                                                : `Confirm redemption · ${numericAmount || 0} GP`}
-                                        </button>
-
-                                        <button
-                                            onClick={() => {
-                                                setStudent(null);
-                                                setQrToken("");
-                                                setAmount("");
-                                                setError("");
-                                            }}
-                                            className="mt-3 w-full py-2 text-xs font-bold text-gray-400 hover:text-gray-700"
-                                        >
-                                            Cancel and scan another student
-                                        </button>
-                                    </div>
-                                </div>
-                            ) : (
-                                <div className="flex min-h-[300px] flex-col items-center justify-center text-center">
-                                    <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-gray-50 text-gray-400">
-                                        <UserRound size={29} />
-                                    </div>
-
-                                    <h3 className="mt-4 text-sm font-extrabold text-gray-700">
-                                        No student verified
-                                    </h3>
-
-                                    <p className="mt-2 max-w-xs text-xs leading-5 text-gray-400">
-                                        Scan a student's QR code to retrieve
-                                        their wallet details and start a
-                                        redemption.
-                                    </p>
-                                </div>
-                            )}
-
-                            {error && !student && !loadingPreview && (
-                                <div className="mt-4 flex items-start gap-2 rounded-xl bg-red-50 p-3 text-xs text-red-700">
-                                    <AlertCircle
-                                        size={16}
-                                        className="shrink-0"
-                                    />
-                                    <span>{error}</span>
-                                </div>
-                            )}
+                            <button
+                                onClick={redeemPoints}
+                                disabled={redeeming || !amount || !Number.isInteger(numericAmount) || numericAmount <= 0 || numericAmount > student.balance}
+                                className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#123D29] px-4 text-sm font-semibold text-white shadow-sm transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
+                            >
+                                {redeeming ? <Loader2 size={18} className="animate-spin" /> : <ShoppingBag size={18} />}
+                                {redeeming ? "Processing payment…" : `Confirm · ${numericAmount.toLocaleString("en-IN")} GP`}
+                            </button>
+                            <p className="mt-3 text-center text-[10px] text-[#80868b]">
+                                <span className="inline-flex items-center gap-1"><CheckCircle2 size={11} /> Secure Glocal transaction</span>
+                            </p>
                         </div>
                     </section>
-                </div>
-
-                {/* FOOTER */}
-
-                <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-gray-200 pt-5">
-                    <div className="flex items-center gap-2 text-xs text-gray-400">
-                        <ShieldCheck size={15} />
-                        Glocal secure transaction system
-                    </div>
-
-                    <button
-                        onClick={() => router.back()}
-                        className="text-xs font-bold text-green-800 hover:underline"
-                    >
-                        Back to admin dashboard
-                    </button>
-                </div>
+                )}
             </div>
         </main>
     );

@@ -1,3 +1,10 @@
-import { NextRequest } from "next/server"; import { proxy } from "@/lib/glocal-admin-proxy";
-export const GET = (r: NextRequest) => proxy(r, "glocal/admin/activities");
-export const POST = (r: NextRequest) => proxy(r, "glocal/admin/activities", "POST");
+import { NextRequest } from "next/server";
+import { proxy } from "@/lib/glocal-admin-proxy";
+
+export async function POST(
+    request: NextRequest,
+    { params }: { params: Promise<{ id: string }> }
+) {
+    const { id } = await params;
+    return proxy(request, `glocal/admin/activities/${id}/regenerate-qr`, "POST");
+}

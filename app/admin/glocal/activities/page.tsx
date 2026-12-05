@@ -16,6 +16,7 @@ import {
     Users,
     CircleCheck,
     AlertCircle,
+    MapPin,
 } from "lucide-react";
 
 import {
@@ -38,6 +39,8 @@ type Activity = {
     coins: number;
     startsAt?: string | null;
     endsAt?: string | null;
+    venueLatitude?: number | null;
+    venueLongitude?: number | null;
     status: "active" | "inactive" | "draft";
     claims?: number;
     coinsDistributed?: number;
@@ -62,7 +65,38 @@ const emptyForm = {
     requiresRegistration: false,
     startsAt: "",
     endsAt: "",
+    venueLatitude: null as number | null,
+    venueLongitude: null as number | null,
+    venueAccuracy: null as number | null,
 };
+
+type DeviceLocation = { latitude: number; longitude: number; accuracy: number };
+
+function captureDeviceLocation(): Promise<DeviceLocation> {
+    if (!navigator.geolocation) {
+        return Promise.reject(new Error("This browser does not support location access."));
+    }
+
+    return new Promise((resolve, reject) => {
+        navigator.geolocation.getCurrentPosition(
+            ({ coords }) => resolve({
+                latitude: coords.latitude,
+                longitude: coords.longitude,
+                accuracy: coords.accuracy,
+            }),
+            (error) => reject(new Error(
+                error.code === error.PERMISSION_DENIED
+                    ? "Allow location access in your browser settings and try again."
+                    : "Unable to get your location. Check that location services are enabled and retry."
+            )),
+            { enableHighAccuracy: true, timeout: 20000, maximumAge: 0 }
+        );
+    });
+}
+
+function getErrorMessage(error: unknown, fallback: string) {
+    return error instanceof Error ? error.message : fallback;
+}
 
 function formatDate(value?: string | null) {
     if (!value) return "Not specified";
@@ -112,6 +146,7 @@ export default function ActivitiesPage() {
     const [loading, setLoading] = useState(true);
     const [creating, setCreating] = useState(false);
     const [regeneratingId, setRegeneratingId] = useState<number | null>(null);
+    const [locationUpdatingId, setLocationUpdatingId] = useState<number | null>(null);
 
     const [error, setError] = useState("");
     const [success, setSuccess] = useState("");
@@ -226,6 +261,8 @@ export default function ActivitiesPage() {
                 endsAt: form.endsAt
                     ? new Date(form.endsAt).toISOString()
                     : null,
+                venueLatitude: form.venueLatitude,
+                venueLongitude: form.venueLongitude,
             };
 
             const response = await endpoint(
@@ -259,6 +296,63 @@ export default function ActivitiesPage() {
             );
         } finally {
             setCreating(false);
+        }
+    }
+
+    async function captureFormLocation() {
+        setError("");
+        try {
+            const location = await captureDeviceLocation();
+            setForm((current) => ({
+                ...current,
+                venueLatitude: location.latitude,
+                venueLongitude: location.longitude,
+                venueAccuracy: location.accuracy,
+            }));
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, "Unable to capture venue location"));
+        }
+    }
+
+    async function updateActivityLocation(activity: Activity) {
+        setError("");
+        setSuccess("");
+        setLocationUpdatingId(activity.id);
+        try {
+            const location = await captureDeviceLocation();
+            await endpoint(`/api/glocal/admin/activities/${activity.id}/location`, {
+                method: "POST",
+                body: JSON.stringify({ latitude: location.latitude, longitude: location.longitude }),
+            });
+            setActivities((current) => current.map((item) => item.id === activity.id
+                ? { ...item, venueLatitude: location.latitude, venueLongitude: location.longitude }
+                : item));
+            setSuccess(`Venue location updated for ${activity.title}. GPS accuracy: ±${location.accuracy.toFixed(1)} m.`);
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, "Unable to update venue location"));
+        } finally {
+            setLocationUpdatingId(null);
+        }
+    }
+
+    async function clearActivityLocation(activity: Activity) {
+        if (!window.confirm(`Clear the venue location for "${activity.title}"? Participants will not be able to claim until a location is added again.`)) return;
+        setError("");
+        setSuccess("");
+        setLocationUpdatingId(activity.id);
+        try {
+            await endpoint(`/api/glocal/admin/activities/${activity.id}/location`, {
+                method: "POST",
+                body: JSON.stringify({ latitude: null, longitude: null }),
+            });
+            setActivities((current) => current.map((item) => item.id === activity.id
+                ? { ...item, venueLatitude: null, venueLongitude: null }
+                : item));
+            setSuccess(`Venue location cleared for ${activity.title}.`);
+        } catch (err: unknown) {
+            setError(getErrorMessage(err, "Unable to clear venue location"));
+        } finally {
+            setLocationUpdatingId(null);
         }
     }
 
@@ -532,6 +626,31 @@ export default function ActivitiesPage() {
                                 placeholder="Describe this activity..."
                                 className="mt-1.5 w-full resize-none rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none transition focus:border-[#527d67] focus:ring-2 focus:ring-[#527d67]/10"
                             />
+                        </div>
+
+                        {/* OPTIONAL VENUE POINT */}
+                        <div className="rounded-xl border border-slate-200 p-4">
+                            <div className="flex items-start justify-between gap-3">
+                                <div>
+                                    <p className="text-sm font-semibold text-slate-700">Venue location</p>
+                                    <p className="mt-1 text-xs leading-5 text-slate-400">
+                                        Optional during creation. Claims stay disabled until an admin saves this venue point.
+                                    </p>
+                                    {form.venueLatitude != null && form.venueLongitude != null && (
+                                        <p className="mt-2 text-xs text-emerald-700">
+                                            Captured ({form.venueLatitude.toFixed(6)}, {form.venueLongitude.toFixed(6)}) · accuracy ±{(form.venueAccuracy ?? 0).toFixed(1)} m
+                                        </p>
+                                    )}
+                                </div>
+                                <button
+                                    type="button"
+                                    onClick={captureFormLocation}
+                                    className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-[#315c48] hover:bg-emerald-50"
+                                >
+                                    <MapPin size={14} />
+                                    {form.venueLatitude == null ? "Capture location" : "Capture again"}
+                                </button>
+                            </div>
                         </div>
 
                         {/* LINKED EVENT ID */}
@@ -811,6 +930,11 @@ export default function ActivitiesPage() {
                                             <p className="mt-1 text-xs text-slate-400">
                                                 {formatDate(activity.startsAt)}
                                             </p>
+                                            <p className={`mt-1 text-xs ${activity.venueLatitude != null && activity.venueLongitude != null ? "text-emerald-700" : "text-amber-700"}`}>
+                                                {activity.venueLatitude != null && activity.venueLongitude != null
+                                                    ? `Venue set · ${activity.venueLatitude.toFixed(6)}, ${activity.venueLongitude.toFixed(6)}`
+                                                    : "Venue location not set · claims blocked"}
+                                            </p>
                                         </td>
 
                                         {/* COINS */}
@@ -852,6 +976,27 @@ export default function ActivitiesPage() {
 
                                         <td className="px-3 py-4 text-right">
 
+                                            <div className="flex flex-col items-end gap-2">
+                                                <button
+                                                    onClick={() => updateActivityLocation(activity)}
+                                                    disabled={locationUpdatingId === activity.id}
+                                                    className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border border-slate-200 px-3 py-2 text-xs font-semibold text-[#315c48] transition hover:border-[#315c48] hover:bg-emerald-50 disabled:opacity-50"
+                                                >
+                                                    <MapPin size={14} />
+                                                    {locationUpdatingId === activity.id
+                                                        ? "Saving location..."
+                                                        : activity.venueLatitude != null ? "Update location" : "Set location"}
+                                                </button>
+                                                {activity.venueLatitude != null && (
+                                                    <button
+                                                        onClick={() => clearActivityLocation(activity)}
+                                                        disabled={locationUpdatingId === activity.id}
+                                                        className="text-xs font-medium text-rose-600 hover:underline disabled:opacity-50"
+                                                    >
+                                                        Clear location
+                                                    </button>
+                                                )}
+
                                             <button
                                                 onClick={() =>
                                                     regenerateQR(activity)
@@ -867,6 +1012,7 @@ export default function ActivitiesPage() {
                                                     ? "Generating..."
                                                     : "Regenerate QR"}
                                             </button>
+                                            </div>
 
                                         </td>
 

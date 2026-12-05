@@ -5,11 +5,11 @@ export async function POST(request: NextRequest) {
     try {
         const body = await request.json();
 
-        if (!body.qrToken) {
+        if (typeof body.jamiaNo !== "string" || !body.jamiaNo.trim()) {
             return Response.json(
                 {
                     success: false,
-                    message: "QR token is required",
+                    message: "Jamia number is required",
                 },
                 { status: 400 }
             );
@@ -17,7 +17,7 @@ export async function POST(request: NextRequest) {
 
         return adminBackendRequest(
             "/glocal/merchant/preview",
-            { qrToken: body.qrToken }
+            { jamiaNo: body.jamiaNo.trim() }
         );
     } catch {
         return Response.json(

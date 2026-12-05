@@ -26,6 +26,7 @@ type Student = {
     jamiaNo: string;
     balance: number;
     status?: string;
+    merchantName: string;
 };
 
 type PreviewData = {
@@ -36,10 +37,26 @@ type PreviewData = {
 type Receipt = {
     studentName: string;
     jamiaNo: string;
+    merchantName: string;
+    purpose: string;
     amount: number;
     balanceAfter: number;
     reference?: string;
 };
+
+function decodeJamiaNoQr(value: string) {
+    if (!/^[A-Za-z0-9_-]+$/.test(value)) return null;
+
+    try {
+        const base64 = value.replace(/-/g, "+").replace(/_/g, "/");
+        const padded = base64 + "=".repeat((4 - (base64.length % 4)) % 4);
+        const bytes = Uint8Array.from(atob(padded), (char) => char.charCodeAt(0));
+        const jamiaNo = new TextDecoder().decode(bytes).trim();
+        return jamiaNo || null;
+    } catch {
+        return null;
+    }
+}
 
 export default function GlocalMerchantPage() {
     const router = useRouter();
@@ -52,10 +69,10 @@ export default function GlocalMerchantPage() {
     const [loadingPreview, setLoadingPreview] = useState(false);
     const [redeeming, setRedeeming] = useState(false);
 
-    const [qrToken, setQrToken] = useState("");
     const [student, setStudent] = useState<Student | null>(null);
 
     const [amount, setAmount] = useState("");
+    const [purpose, setPurpose] = useState("");
     const [hasSuggestedAmount, setHasSuggestedAmount] = useState(false);
     const [error, setError] = useState("");
 
@@ -116,22 +133,22 @@ export default function GlocalMerchantPage() {
     // PREVIEW STUDENT
     // ------------------------------------------------
 
-    const previewStudent = async (token: string, suggestedAmount?: number) => {
-        if (!token || processingRef.current) return;
+    const previewStudent = async (submittedJamiaNo: string) => {
+        if (!submittedJamiaNo || processingRef.current) return;
 
         processingRef.current = true;
         setLoadingPreview(true);
         setError("");
         setStudent(null);
         setReceipt(null);
-        setAmount(suggestedAmount && Number.isInteger(suggestedAmount) && suggestedAmount > 0 ? String(suggestedAmount) : "");
-        setHasSuggestedAmount(Boolean(suggestedAmount && Number.isInteger(suggestedAmount) && suggestedAmount > 0));
-        setQrToken(token);
+        setAmount("");
+        setPurpose("");
+        setHasSuggestedAmount(false);
 
         try {
             const data = await apiRequest(
                 "glocal/merchant/preview",
-                { qrToken: token }
+                { jamiaNo: submittedJamiaNo }
             );
 
             const studentData = data.student ?? data;
@@ -166,9 +183,9 @@ export default function GlocalMerchantPage() {
                 jamiaNo,
                 balance,
                 status: walletData.status ?? data.status ?? "active",
+                merchantName: data.merchantName || "Glocal Merchant",
             });
         } catch (err: any) {
-            setQrToken("");
             setError(
                 err.message || "Unable to verify this QR code."
             );
@@ -186,8 +203,8 @@ export default function GlocalMerchantPage() {
         setError("");
         setStudent(null);
         setReceipt(null);
-        setQrToken("");
         setAmount("");
+        setPurpose("");
         setCameraOpen(true);
 
         try {
@@ -215,19 +232,12 @@ export default function GlocalMerchantPage() {
                     if (processingRef.current) return;
 
                     await stopScanner();
-                    let token = decodedText;
-                    let suggestedAmount: number | undefined;
-                    try {
-                        const payload = JSON.parse(decodedText);
-                        if (payload && typeof payload.qrToken === "string") {
-                            token = payload.qrToken;
-                            const amount = Number(payload.amount);
-                            if (Number.isInteger(amount) && amount > 0) suggestedAmount = amount;
-                        }
-                    } catch {
-                        // Older QR codes contain the opaque token directly.
+                    const jamiaNo = decodeJamiaNoQr(decodedText.trim());
+                    if (!jamiaNo) {
+                        setError("Invalid Jamia number QR. Scan the participant's Glocal QR.");
+                        return;
                     }
-                    await previewStudent(token, suggestedAmount);
+                    await previewStudent(jamiaNo);
                 },
                 () => { }
             );
@@ -251,7 +261,7 @@ export default function GlocalMerchantPage() {
     // ------------------------------------------------
 
     const redeemPoints = async () => {
-        if (!student || !qrToken) return;
+        if (!student) return;
 
         const redeemAmount = Number(amount);
 
@@ -273,8 +283,13 @@ export default function GlocalMerchantPage() {
             return;
         }
 
+        if (!purpose.trim()) {
+            setError("Enter what this payment is for.");
+            return;
+        }
+
         const confirmed = window.confirm(
-            `Redeem ${redeemAmount} GP from ${student.name}'s wallet?`
+            `Redeem ${redeemAmount} GP from ${student.name}'s wallet for ${purpose.trim()}?`
         );
 
         if (!confirmed) return;
@@ -292,7 +307,8 @@ export default function GlocalMerchantPage() {
             const data = await apiRequest(
                 "glocal/merchant/redeem",
                 {
-                    qrToken,
+                    jamiaNo: student.jamiaNo,
+                    purpose: purpose.trim(),
                     amount: redeemAmount,
                     idempotencyKey,
                 }
@@ -308,14 +324,16 @@ export default function GlocalMerchantPage() {
             setReceipt({
                 studentName: student.name,
                 jamiaNo: student.jamiaNo,
+                merchantName: student.merchantName,
+                purpose: purpose.trim(),
                 amount: redeemAmount,
                 balanceAfter,
                 reference: data.reference,
             });
 
             setStudent(null);
-            setQrToken("");
             setAmount("");
+            setPurpose("");
         } catch (err: any) {
             setError(
                 err.message || "Redemption failed. Please try again."
@@ -386,8 +404,16 @@ export default function GlocalMerchantPage() {
                         <div className="mx-5 rounded-2xl border border-[#e8eaed] bg-[#f8fafd] p-4 text-left">
                             <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-[#5f6368]">Transaction details</p>
                             <div className="flex justify-between gap-4 py-2 text-sm">
-                                <span className="text-[#5f6368]">Paid to</span>
+                                <span className="text-[#5f6368]">Participant</span>
                                 <span className="text-right font-semibold text-[#202124]">{receipt.studentName}</span>
+                            </div>
+                            <div className="flex justify-between gap-4 py-2 text-sm">
+                                <span className="text-[#5f6368]">Merchant</span>
+                                <span className="text-right font-semibold text-[#202124]">{receipt.merchantName}</span>
+                            </div>
+                            <div className="flex justify-between gap-4 py-2 text-sm">
+                                <span className="text-[#5f6368]">Purchase</span>
+                                <span className="text-right font-semibold text-[#202124]">{receipt.purpose}</span>
                             </div>
                             <div className="flex justify-between gap-4 py-2 text-sm">
                                 <span className="text-[#5f6368]">Jamia number</span>
@@ -509,7 +535,7 @@ export default function GlocalMerchantPage() {
                                     <p className="text-xs text-[#5f6368]">Jamia No. {student.jamiaNo}</p>
                                 </div>
                                 <button
-                                    onClick={() => { setStudent(null); setQrToken(""); setAmount(""); setError(""); }}
+                                    onClick={() => { setStudent(null); setAmount(""); setPurpose(""); setError(""); }}
                                     aria-label="Change student"
                                     className="rounded-full p-2 text-[#5f6368] hover:bg-gray-100"
                                 >
@@ -549,6 +575,18 @@ export default function GlocalMerchantPage() {
                                 <p className="mt-2 text-[11px] text-[#80868b]">Maximum {student.balance.toLocaleString("en-IN")} GP</p>
                             </div>
 
+                            <label className="mt-5 block text-left">
+                                <span className="text-xs font-medium text-[#5f6368]">What is this payment for?</span>
+                                <input
+                                    type="text"
+                                    maxLength={180}
+                                    value={purpose}
+                                    onChange={(event) => { setPurpose(event.target.value); setError(""); }}
+                                    placeholder="e.g. Lunch, stationery, store purchase"
+                                    className="mt-2 min-h-12 w-full rounded-xl border border-[#dadce0] px-3 text-sm text-[#202124] outline-none focus:border-[#188038]"
+                                />
+                            </label>
+
                             {hasSuggestedAmount && (
                                 <p className="mt-3 rounded-xl bg-[#fef7e0] px-3 py-2 text-xs leading-5 text-[#8a5b00]">
                                     Cart total was added automatically. Verify the amount before proceeding.
@@ -575,7 +613,11 @@ export default function GlocalMerchantPage() {
                             <div className="mt-5 rounded-2xl border border-[#e8eaed] px-4 py-3">
                                 <div className="flex justify-between text-xs">
                                     <span className="text-[#5f6368]">Payment to</span>
-                                    <span className="font-medium text-[#202124]">Glocal Merchant</span>
+                                    <span className="font-medium text-[#202124]">{student.merchantName}</span>
+                                </div>
+                                <div className="mt-2 flex justify-between gap-4 text-xs">
+                                    <span className="text-[#5f6368]">For</span>
+                                    <span className="text-right font-medium text-[#202124]">{purpose.trim() || "Add a purchase purpose"}</span>
                                 </div>
                                 <div className="mt-2 flex justify-between text-xs">
                                     <span className="text-[#5f6368]">Amount</span>
@@ -585,7 +627,7 @@ export default function GlocalMerchantPage() {
 
                             <button
                                 onClick={redeemPoints}
-                                disabled={redeeming || !amount || !Number.isInteger(numericAmount) || numericAmount <= 0 || numericAmount > student.balance}
+                                disabled={redeeming || !purpose.trim() || !amount || !Number.isInteger(numericAmount) || numericAmount <= 0 || numericAmount > student.balance}
                                 className="mt-5 flex min-h-14 w-full items-center justify-center gap-2 rounded-full bg-[#123D29] px-4 text-sm font-semibold text-white shadow-sm transition active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-40"
                             >
                                 {redeeming ? <Loader2 size={18} className="animate-spin" /> : <ShoppingBag size={18} />}

@@ -6,7 +6,11 @@ export async function POST(request: NextRequest) {
         const body = await request.json();
 
         if (
-            !body.qrToken ||
+            typeof body.jamiaNo !== "string" ||
+            !body.jamiaNo.trim() ||
+            typeof body.purpose !== "string" ||
+            !body.purpose.trim() ||
+            body.purpose.trim().length > 180 ||
             !Number.isInteger(Number(body.amount)) ||
             Number(body.amount) <= 0 ||
             !body.idempotencyKey
@@ -14,7 +18,7 @@ export async function POST(request: NextRequest) {
             return Response.json(
                 {
                     success: false,
-                    message: "Valid QR token, amount and idempotency key are required",
+                    message: "Valid Jamia number, purchase purpose, amount and idempotency key are required",
                 },
                 { status: 400 }
             );
@@ -23,7 +27,8 @@ export async function POST(request: NextRequest) {
         return adminBackendRequest(
             "/glocal/merchant/redeem",
             {
-                qrToken: body.qrToken,
+                jamiaNo: body.jamiaNo.trim(),
+                purpose: body.purpose.trim(),
                 amount: Number(body.amount),
                 idempotencyKey: body.idempotencyKey,
             }

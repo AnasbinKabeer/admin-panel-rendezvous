@@ -40,6 +40,7 @@ type Transaction = {
     description: string | null;
     actorId: string | null;
     merchantId: string | null;
+    merchantName: string | null;
     createdAt: string;
 };
 
@@ -121,6 +122,7 @@ export default function TransactionsPage() {
                 transaction.name?.toLowerCase().includes(term) ||
                 transaction.jamiaNo?.toLowerCase().includes(term) ||
                 transaction.reference?.toLowerCase().includes(term) ||
+                transaction.merchantName?.toLowerCase().includes(term) ||
                 transaction.description?.toLowerCase().includes(term);
 
             const matchesType =
@@ -362,11 +364,12 @@ export default function TransactionsPage() {
                     </div>
                 ) : (
                     <div className="overflow-x-auto">
-                        <table className="w-full min-w-[1050px] text-left text-sm">
+                        <table className="w-full min-w-[1200px] text-left text-sm">
                             <thead>
                                 <tr className="border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
                                     <th className="px-3 py-3">Transaction</th>
                                     <th className="px-3 py-3">Student</th>
+                                    <th className="px-3 py-3">Merchant</th>
                                     <th className="px-3 py-3">Type</th>
                                     <th className="px-3 py-3">Amount</th>
                                     <th className="px-3 py-3">Balance</th>
@@ -406,6 +409,17 @@ export default function TransactionsPage() {
                                             <p className="mt-1 font-mono text-xs text-slate-400">
                                                 {transaction.jamiaNo}
                                             </p>
+                                        </td>
+
+                                        <td className="px-3 py-4">
+                                            <p className="font-semibold text-slate-800">
+                                                {transaction.merchantName || "—"}
+                                            </p>
+                                            {transaction.merchantId && (
+                                                <p className="mt-1 font-mono text-xs text-slate-400">
+                                                    ID {transaction.merchantId}
+                                                </p>
+                                            )}
                                         </td>
 
                                         <td className="px-3 py-4">

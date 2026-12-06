@@ -7,6 +7,7 @@ import {
     MapPin,
     Pencil,
     Plus,
+    Coins,
     Search,
     Trash2,
     X,
@@ -315,6 +316,7 @@ export default function EventCatalogPage() {
                                             <td className="px-4 py-3.5 text-sm text-slate-600">{event.venue ? <span className="inline-flex items-center gap-1.5"><MapPin size={14} className="text-slate-400" />{event.venue}</span> : "—"}</td>
                                             <td className="px-5 py-3.5">
                                                 <div className="flex justify-end gap-2">
+                                                    <a href={`/admin/glocal/activities?eventId=${event.id}`} className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-700 transition hover:bg-emerald-100" aria-label={`Create Glocal activity for ${event.title}`} title="Create linked Glocal activity"><Coins size={15} /> <span className="hidden xl:inline">Glocal activity</span></a>
                                                     <button onClick={() => openEdit(event)} className="rounded-lg bg-blue-50 p-2.5 text-blue-600 transition hover:bg-blue-100" aria-label={`Edit ${event.title}`} title="Edit"><Pencil size={15} /></button>
                                                     <button onClick={() => void deleteEvent(event)} className="rounded-lg bg-rose-50 p-2.5 text-rose-600 transition hover:bg-rose-100" aria-label={`Delete ${event.title}`} title="Delete"><Trash2 size={15} /></button>
                                                 </div>

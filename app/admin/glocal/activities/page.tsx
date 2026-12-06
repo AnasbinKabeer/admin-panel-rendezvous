@@ -12,7 +12,6 @@ import {
     RefreshCw,
     Search,
     X,
-    Clock,
     Users,
     CircleCheck,
     AlertCircle,
@@ -50,6 +49,8 @@ type ActivityQR = {
     qrToken: string;
 };
 
+type LinkedEvent = { id: number; title: string; event_date?: string | null };
+
 // --------------------------------------------------
 // HELPERS
 // --------------------------------------------------
@@ -77,6 +78,10 @@ function formatDate(value?: string | null) {
     });
 }
 
+function errorMessage(error: unknown, fallback: string) {
+    return error instanceof Error ? error.message : fallback;
+}
+
 function StatusBadge({ status }: { status: string }) {
     const styles: Record<string, string> = {
         active: "bg-emerald-50 text-emerald-700",
@@ -100,6 +105,7 @@ function StatusBadge({ status }: { status: string }) {
 
 export default function ActivitiesPage() {
     const [activities, setActivities] = useState<Activity[]>([]);
+    const [events, setEvents] = useState<LinkedEvent[]>([]);
 
     const [form, setForm] = useState(emptyForm);
 
@@ -134,18 +140,38 @@ export default function ActivitiesPage() {
                     ? response.data
                     : []
             );
-        } catch (err: any) {
-            setError(
-                err.message || "Unable to load activities"
-            );
+        } catch (err: unknown) {
+            setError(errorMessage(err, "Unable to load activities"));
         } finally {
             setLoading(false);
         }
     }, []);
 
     useEffect(() => {
-        loadActivities();
+        const timer = window.setTimeout(() => void loadActivities(), 0);
+        return () => window.clearTimeout(timer);
     }, [loadActivities]);
+
+    useEffect(() => {
+        // Load event options so admins can link records by title instead of copying IDs.
+        endpoint("/api/admin/events")
+            .then((response) => {
+                const rows = response.events ?? response.data?.events ?? response.data ?? [];
+                setEvents(Array.isArray(rows) ? rows : []);
+            })
+            .catch(() => setEvents([]));
+    }, []);
+
+    useEffect(() => {
+        // Events page uses this query parameter to preselect the related event.
+        const timer = window.setTimeout(() => {
+            const eventId = new URLSearchParams(window.location.search).get("eventId");
+            if (eventId && /^\d+$/.test(eventId)) {
+                setForm((current) => ({ ...current, eventId }));
+            }
+        }, 0);
+        return () => window.clearTimeout(timer);
+    }, []);
 
     // --------------------------------------------------
     // CREATE ACTIVITY
@@ -172,26 +198,8 @@ export default function ActivitiesPage() {
             return;
         }
 
-        if (
-            form.requiresRegistration &&
-            (
-                !form.eventId.trim() ||
-                !Number.isSafeInteger(Number(form.eventId)) ||
-                Number(form.eventId) <= 0
-            )
-        ) {
-            setError("Enter a valid Event ID when registration is required.");
-            return;
-        }
-
-        if (
-            form.eventId.trim() &&
-            (
-                !Number.isSafeInteger(Number(form.eventId)) ||
-                Number(form.eventId) <= 0
-            )
-        ) {
-            setError("Enter a valid positive Event ID.");
+        if (form.requiresRegistration && !form.eventId) {
+            setError("Select an event when registration is required.");
             return;
         }
 
@@ -250,13 +258,11 @@ export default function ActivitiesPage() {
                 "Activity created successfully. Download its QR code."
             );
 
-            setForm(emptyForm);
+            setForm({ ...emptyForm, eventId: form.eventId });
 
             await loadActivities();
-        } catch (err: any) {
-            setError(
-                err.message || "Unable to create activity"
-            );
+        } catch (err: unknown) {
+            setError(errorMessage(err, "Unable to create activity"));
         } finally {
             setCreating(false);
         }
@@ -296,10 +302,8 @@ export default function ActivitiesPage() {
             setSuccess(
                 "New QR generated. The previous QR is now invalid."
             );
-        } catch (err: any) {
-            setError(
-                err.message || "Unable to regenerate QR"
-            );
+        } catch (err: unknown) {
+            setError(errorMessage(err, "Unable to regenerate QR"));
         } finally {
             setRegeneratingId(null);
         }
@@ -534,20 +538,17 @@ export default function ActivitiesPage() {
                             />
                         </div>
 
-                        {/* LINKED EVENT ID */}
+                        {/* LINKED EVENT */}
 
                         <div>
                             <label className="text-sm font-medium text-slate-700">
-                                Linked Event ID
+                                Linked event
                                 <span className="ml-2 text-xs text-slate-400">
                                     Optional
                                 </span>
                             </label>
 
-                            <input
-                                type="number"
-                                min="1"
-                                step="1"
+                            <select
                                 value={form.eventId}
                                 onChange={(e) =>
                                     setForm({
@@ -555,12 +556,18 @@ export default function ActivitiesPage() {
                                         eventId: e.target.value,
                                     })
                                 }
-                                placeholder="Enter event ID (e.g. 12)"
                                 className="mt-1.5 w-full rounded-xl border border-slate-200 px-3 py-3 text-sm outline-none transition focus:border-[#527d67] focus:ring-2 focus:ring-[#527d67]/10"
-                            />
+                            >
+                                <option value="">No linked event</option>
+                                {events.map((event) => (
+                                    <option key={event.id} value={String(event.id)}>
+                                        {event.title} · #{event.id}{event.event_date ? ` · ${formatDate(event.event_date)}` : ""}
+                                    </option>
+                                ))}
+                            </select>
 
                             <p className="mt-1 text-xs text-slate-400">
-                                Link this Glocal activity to an existing event.
+                                Choose the event this Glocal activity belongs to.
                             </p>
                         </div>
 
